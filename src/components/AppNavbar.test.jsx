@@ -34,6 +34,7 @@ describe('AppNavbar', () => {
     expect(screen.getByText(/Rosa Martínez/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /cerrar sesión/i })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Empleos' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Mi postulación' })).not.toBeInTheDocument()
   })
 
   it('al evaluador también le muestra "Cerrar sesión"', () => {
