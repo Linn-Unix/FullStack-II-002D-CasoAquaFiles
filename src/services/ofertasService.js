@@ -21,6 +21,13 @@ export function despublicarOferta(id) {
   return pedir(`/ofertas/${id}/despublicar`, { metodo: 'PATCH' })
 }
 
+export function cerrarOferta(id, motivo) {
+  return pedir(`/ofertas/${id}/cerrar`, {
+    metodo: 'PATCH',
+    cuerpo: { motivo },
+  })
+}
+
 export function eliminarOferta(id) {
   return pedir(`/ofertas/${id}`, { metodo: 'DELETE' })
 }
