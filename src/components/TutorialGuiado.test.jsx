@@ -25,12 +25,18 @@ describe('TutorialGuiado', () => {
   it('abre en primera visita, permite avanzar, guarda el cierre y se puede reabrir', async () => {
     guardarSesion({ token: 'jwt', usuario: 'analista' })
     const usuario = userEvent.setup()
-    render(<TutorialConReapertura rol={ROLES.SUPERVISOR} nombreUsuario="Rosa Martínez" />)
+    const { unmount } = render(
+      <TutorialConReapertura rol={ROLES.SUPERVISOR} nombreUsuario="Rosa Martínez" />,
+    )
 
     expect(await screen.findByRole('dialog')).toHaveTextContent('Revisa las postulaciones')
     await usuario.click(screen.getByRole('button', { name: 'Siguiente' }))
     expect(screen.getByRole('dialog')).toHaveTextContent('2 de 5')
     await usuario.click(screen.getByRole('button', { name: 'Cerrar tutorial' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    unmount()
+    render(<TutorialConReapertura rol={ROLES.SUPERVISOR} nombreUsuario="Rosa Martínez" />)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
     await usuario.click(screen.getByRole('button', { name: 'Abrir guía' }))
