@@ -60,6 +60,8 @@ public class SecurityConfig {
                         // 3.4- Solo analista
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/archivos/*").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/candidatos/**").hasRole("ANALISTA")
+                        // La jefatura solo consulta indicadores (GET). Cualquier otra operación le responde 403.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/dashboard/**").hasAnyRole("ANALISTA", "JEFATURA")
                         .requestMatchers("/api/v1/dashboard/**").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/notificaciones/**").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/ofertas/**").hasRole("ANALISTA")

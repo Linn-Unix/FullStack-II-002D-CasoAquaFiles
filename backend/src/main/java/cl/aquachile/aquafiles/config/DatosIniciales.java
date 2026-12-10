@@ -36,6 +36,7 @@ public class DatosIniciales implements CommandLineRunner {
         crearSiNoExiste("analista", "Rosa Martínez", "rosa.martinez.eft@aquachile.cl", Rol.ANALISTA);
         crearSiNoExiste("evaluador", "Luis Herrera", "luis.herrera.eft@aquachile.cl", Rol.EVALUADOR);
         crearSiNoExiste("evaluadora", "Andrea Vidal", "andrea.vidal.eft@aquachile.cl", Rol.EVALUADOR);
+        crearSiNoExiste("jefatura", "Carolina Fuentes", "carolina.fuentes.eft@aquachile.cl", Rol.JEFATURA);
         crearOfertasDeEjemplo();
     }
 
