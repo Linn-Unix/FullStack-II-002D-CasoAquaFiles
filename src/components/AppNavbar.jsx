@@ -9,6 +9,7 @@ const enlaces = [
   { ruta: '/ofertas', texto: 'Ofertas', rol: ROLES.SUPERVISOR },
   { ruta: '/dashboard', texto: 'Dashboard', rol: ROLES.SUPERVISOR },
   { ruta: '/psicologo', texto: 'Evaluaciones', rol: ROLES.PSICOLOGO },
+  { ruta: '/jefatura', texto: 'Panel de jefatura', rol: ROLES.JEFATURA },
 ]
 
 // Navegación principal. Recibe por props el rol, el nombre del usuario y la función para salir.

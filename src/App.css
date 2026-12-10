@@ -1423,3 +1423,44 @@ h2 {
   background: var(--dark-surface-alt);
   border-color: var(--dark-line);
 }
+
+/* ---------- Panel de jefatura: barras ---------- */
+.barra-fila {
+  align-items: center;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(90px, 140px) 1fr 36px;
+  margin-bottom: 10px;
+}
+
+.barra-etiqueta {
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barra-pista {
+  background: var(--soft);
+  border-radius: 999px;
+  height: 14px;
+  overflow: hidden;
+}
+
+.barra-relleno {
+  background: var(--deep);
+  border-radius: 999px;
+  height: 100%;
+}
+
+.barra-relleno.pendiente { background: #F9A825; }
+.barra-relleno.en-proceso { background: var(--aqua); }
+.barra-relleno.finalizada { background: #2E7D32; }
+
+.barra-valor {
+  text-align: right;
+}
+
+.theme-dark .barra-pista {
+  background: #ffffff1f;
+}
