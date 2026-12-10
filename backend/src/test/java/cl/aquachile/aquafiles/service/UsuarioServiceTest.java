@@ -70,6 +70,15 @@ class UsuarioServiceTest {
     }
 
     @Test
+    void noCreaUsuariosConCorreoFueraDelDominioCorporativo() {
+        when(usuarioRepository.existsByUsuario("analista")).thenReturn(false);
+
+        assertThrows(ReglaNegocioException.class, () -> usuarioService.crear(
+                "analista", "Rosa Martínez", "rosa@gmail.com", "clave", Rol.ANALISTA));
+        verify(usuarioRepository, never()).save(any(Usuario.class));
+    }
+
+    @Test
     void listaLosNombresDeLosEvaluadores() {
         when(usuarioRepository.findByRolAndActivoTrueOrderByNombre(Rol.EVALUADOR)).thenReturn(List.of(
                 new Usuario("evaluadora", "Andrea Vidal", "andrea@aquachile.cl", "x", Rol.EVALUADOR),
