@@ -17,6 +17,7 @@ import cl.aquachile.aquafiles.entity.Oferta;
 import cl.aquachile.aquafiles.exception.RecursoNoEncontradoException;
 import cl.aquachile.aquafiles.exception.ReglaNegocioException;
 import cl.aquachile.aquafiles.repository.CandidatoRepository;
+import cl.aquachile.aquafiles.repository.BitacoraRepository;
 import cl.aquachile.aquafiles.repository.EvaluacionRepository;
 import cl.aquachile.aquafiles.repository.OfertaRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,11 +38,15 @@ class CandidatoServicePostulacionTest {
     @Mock
     private OfertaRepository ofertaRepository;
 
+    @Mock
+    private BitacoraRepository bitacoraRepository;
+
     private CandidatoService candidatoService;
 
     @BeforeEach
     void setUp() {
-        candidatoService = new CandidatoService(candidatoRepository, evaluacionRepository, ofertaRepository);
+        candidatoService = new CandidatoService(
+                candidatoRepository, evaluacionRepository, ofertaRepository, bitacoraRepository);
     }
 
     @Test
