@@ -44,6 +44,14 @@ describe('AppNavbar', () => {
     expect(screen.queryByRole('link', { name: 'Mi postulación' })).not.toBeInTheDocument()
   })
 
+  it('a la jefatura solo le muestra su panel y "Cerrar sesión"', () => {
+    mostrar(ROLES.JEFATURA, 'Carolina Fuentes')
+    expect(screen.getByRole('link', { name: 'Panel de jefatura' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Reclutamiento' })).not.toBeInTheDocument()
+    expect(screen.getByText(/Carolina Fuentes · Jefatura/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /cerrar sesión/i })).toBeInTheDocument()
+  })
+
   it('al evaluador también le muestra "Cerrar sesión"', () => {
     mostrar(ROLES.PSICOLOGO, 'Luis Herrera')
     expect(screen.getByRole('link', { name: 'Evaluaciones' })).toBeInTheDocument()

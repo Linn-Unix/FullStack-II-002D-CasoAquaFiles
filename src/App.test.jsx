@@ -55,6 +55,22 @@ describe('Navegación con React Router', () => {
     expect(screen.getByText(/rosa martínez/i)).toBeInTheDocument()
   })
 
+  it('la jefatura inicia sesión y llega a su panel de solo consulta', async () => {
+    const usuario = userEvent.setup()
+    renderizarApp('/')
+    await iniciarSesion(usuario, 'jefatura')
+    simularApi({ 'GET /dashboard/jefatura': { cuerpo: { postulaciones: 0, pendientes: 0, enProceso: 0, entrevistasAgendadas: 0, finalizadas: 0, plazoDias: 7, porResponsable: [], atrasados: [], responsables: [] } } })
+    expect(await screen.findByRole('heading', { name: 'Panel de jefatura' })).toBeInTheDocument()
+    const menu = screen.getByRole('navigation')
+    expect(within(menu).getByRole('link', { name: 'Panel de jefatura' })).toBeInTheDocument()
+    expect(within(menu).queryByRole('link', { name: 'Reclutamiento' })).not.toBeInTheDocument()
+  })
+
+  it('la jefatura no puede entrar al panel del analista', () => {
+    renderizarApp('/supervisor', ROLES.JEFATURA)
+    expect(screen.getByRole('heading', { name: 'Acceso restringido' })).toBeInTheDocument()
+  })
+
   it('no inicia sesión con una contraseña incorrecta', async () => {
     const usuario = userEvent.setup()
     simularApi({
