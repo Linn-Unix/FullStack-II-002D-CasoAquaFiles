@@ -49,6 +49,10 @@ app:
 
   archivos:
     directorio: ${ARCHIVOS_DIRECTORIO:uploads}
+  resend:
+    url: ${RESEND_API_URL:https://api.resend.com/emails}
+    clave: ${RESEND_API_KEY:}
+    remitente: ${RESEND_FROM_EMAIL:}
   # Apoyo de IA con Groq (como el ejemplo "aqua-ia" del profesor).
   # Sin GROQ_API_KEY, la función responde 503 y el resto del sistema sigue igual.
   ia:
