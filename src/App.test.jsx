@@ -126,6 +126,26 @@ describe('Navegación con React Router', () => {
     expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
   })
 
+  it('muestra el tablero Kanban y mueve una postulación al aprobarla', async () => {
+    const usuario = userEvent.setup()
+    renderizarApp('/supervisor', ROLES.SUPERVISOR)
+
+    await usuario.click(screen.getByRole('tab', { name: 'Kanban' }))
+    await usuario.click(screen.getByRole('button', { name: 'Aprobar' }))
+
+    expect(await within(screen.getByRole('region', { name: 'Columna En proceso' }))
+      .findByText('Camila Rojas')).toBeInTheDocument()
+  })
+
+  it('abre la pestaña de bitácora en la ficha del candidato', async () => {
+    const usuario = userEvent.setup()
+    renderizarApp('/supervisor', ROLES.SUPERVISOR)
+
+    await usuario.click(screen.getByRole('tab', { name: 'Bitácora' }))
+
+    expect(screen.getByText(/inicia sesión con una cuenta interna/i)).toBeInTheDocument()
+  })
+
   it('muestra la página 404 en una ruta que no existe', () => {
     renderizarApp('/no-existe')
     expect(screen.getByText('Página no encontrada')).toBeInTheDocument()
