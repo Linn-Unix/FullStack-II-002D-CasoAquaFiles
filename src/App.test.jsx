@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
@@ -41,7 +41,7 @@ function prepararSesionApi(rol = ROLES.SUPERVISOR) {
 describe('Navegación con React Router', () => {
   it('el inicio muestra el acceso del postulante y del personal', () => {
     renderizarApp('/')
-    expect(screen.getByText('AquaChile · Gestión Laboral')).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).getByRole('img', { name: 'Logo de AquaChile' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /postulante/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /personal aquachile/i })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /analista de reclutamiento/i })).not.toBeInTheDocument()
@@ -99,6 +99,14 @@ describe('Navegación con React Router', () => {
     expect(within(menu).getByRole('link', { name: 'Mi postulación' })).toBeInTheDocument()
     expect(within(menu).queryByRole('link', { name: 'Reclutamiento' })).not.toBeInTheDocument()
     expect(within(menu).queryByRole('link', { name: 'Evaluaciones' })).not.toBeInTheDocument()
+  })
+
+  it('sin iniciar sesión se puede abrir "Mi postulación", pero el analista no la ve', () => {
+    renderizarApp('/postulacion')
+    expect(screen.getByRole('heading', { name: 'Mi postulación' })).toBeInTheDocument()
+    cleanup()
+    renderizarApp('/postulacion', ROLES.SUPERVISOR)
+    expect(screen.getByRole('heading', { name: 'Acceso restringido' })).toBeInTheDocument()
   })
 
   it('el postulante no puede entrar al panel del supervisor', () => {
