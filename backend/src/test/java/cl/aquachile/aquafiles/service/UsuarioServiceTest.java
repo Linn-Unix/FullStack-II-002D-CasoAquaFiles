@@ -38,11 +38,14 @@ class UsuarioServiceTest {
     @Test
     void creaElUsuarioConLaClaveCifrada() {
         when(usuarioRepository.existsByUsuario("analista")).thenReturn(false);
+        when(usuarioRepository.existsByCorreo("rosa@aquachile.cl")).thenReturn(false);
         when(usuarioRepository.save(any(Usuario.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
-        Usuario usuario = usuarioService.crear("  Analista ", "Rosa Martínez", "aqua123", Rol.ANALISTA);
+        Usuario usuario = usuarioService.crear(
+                "  Analista ", "Rosa Martínez", " ROSA@AQUACHILE.CL ", "aqua123", Rol.ANALISTA);
 
         assertEquals("analista", usuario.getUsuario());
+        assertEquals("rosa@aquachile.cl", usuario.getCorreo());
         assertTrue(usuario.getClave().startsWith("$2"));
         assertTrue(usuarioService.claveCorrecta(usuario, "aqua123"));
     }
@@ -52,15 +55,25 @@ class UsuarioServiceTest {
         when(usuarioRepository.existsByUsuario("analista")).thenReturn(true);
 
         assertThrows(ReglaNegocioException.class,
-                () -> usuarioService.crear("analista", "Otra", "clave", Rol.ANALISTA));
+                () -> usuarioService.crear("analista", "Otra", "otra@aquachile.cl", "clave", Rol.ANALISTA));
+        verify(usuarioRepository, never()).save(any(Usuario.class));
+    }
+
+    @Test
+    void noCreaUsuariosConCorreoRepetido() {
+        when(usuarioRepository.existsByUsuario("evaluador")).thenReturn(false);
+        when(usuarioRepository.existsByCorreo("rosa@aquachile.cl")).thenReturn(true);
+
+        assertThrows(ReglaNegocioException.class, () -> usuarioService.crear(
+                "evaluador", "Luis Herrera", "rosa@aquachile.cl", "clave", Rol.EVALUADOR));
         verify(usuarioRepository, never()).save(any(Usuario.class));
     }
 
     @Test
     void listaLosNombresDeLosEvaluadores() {
         when(usuarioRepository.findByRolAndActivoTrueOrderByNombre(Rol.EVALUADOR)).thenReturn(List.of(
-                new Usuario("evaluadora", "Andrea Vidal", "x", Rol.EVALUADOR),
-                new Usuario("evaluador", "Luis Herrera", "x", Rol.EVALUADOR)));
+                new Usuario("evaluadora", "Andrea Vidal", "andrea@aquachile.cl", "x", Rol.EVALUADOR),
+                new Usuario("evaluador", "Luis Herrera", "luis@aquachile.cl", "x", Rol.EVALUADOR)));
 
         assertEquals(List.of("Andrea Vidal", "Luis Herrera"), usuarioService.nombresDeEvaluadores());
     }
