@@ -1,0 +1,14 @@
+ALTER TABLE archivos
+    ADD COLUMN autorizacion_registrada BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE ofertas
+    ADD COLUMN estado VARCHAR(20) NOT NULL DEFAULT 'BORRADOR';
+
+ALTER TABLE ofertas
+    ADD COLUMN fecha_cierre DATE;
+
+ALTER TABLE ofertas
+    ADD COLUMN motivo_cierre VARCHAR(40);
+
+UPDATE ofertas
+SET estado = CASE WHEN publicada = TRUE THEN 'PUBLICADA' ELSE 'BORRADOR' END;
