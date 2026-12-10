@@ -4,3 +4,8 @@ export const MODALIDADES = [
   { valor: 'HIBRIDA', texto: 'Híbrida' },
   { valor: 'REMOTA', texto: 'Remota' },
 ]
+
+export const MOTIVOS_CIERRE = [
+  { valor: 'FALTA_CUPOS', texto: 'Falta de cupos' },
+  { valor: 'DECISION_ADMINISTRATIVA', texto: 'Decisión administrativa' },
+]
