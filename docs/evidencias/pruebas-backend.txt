@@ -1,33 +1,197 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -------------------< cl.aquachile:aquafiles-backend >-------------------
+[INFO] Building aquafiles-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- jacoco:0.8.13:prepare-agent (preparar-agente) @ aquafiles-backend ---
+[INFO] argLine set to -javaagent:C:\\Users\\rena4\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.13\\org.jacoco.agent-0.8.13-runtime.jar=destfile=C:\\Users\\rena4\\Repositorios\\FullStack-II-002D-CasoAquaFiles\\backend\\target\\jacoco.exec
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ aquafiles-backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 7 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.14.0:compile (default-compile) @ aquafiles-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ aquafiles-backend ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.14.0:testCompile (default-testCompile) @ aquafiles-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.4:test (default-test) @ aquafiles-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
 [INFO]  T E S T S
-[INFO] Running cl.aquachile.aquafiles.util.AnonimizadorTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.060 s -- in cl.aquachile.aquafiles.util.AnonimizadorTest
-[INFO] Running cl.aquachile.aquafiles.util.RutUtilTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in cl.aquachile.aquafiles.util.RutUtilTest
-[INFO] Running cl.aquachile.aquafiles.integracion.ApiIntegracionTest
-[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.51 s -- in cl.aquachile.aquafiles.integracion.ApiIntegracionTest
+[INFO] -------------------------------------------------------
 [INFO] Running cl.aquachile.aquafiles.AquaFilesApplicationTests
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.676 s -- in cl.aquachile.aquafiles.AquaFilesApplicationTests
-[INFO] Running cl.aquachile.aquafiles.service.AuthServiceTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.436 s -- in cl.aquachile.aquafiles.service.AuthServiceTest
-[INFO] Running cl.aquachile.aquafiles.service.EvaluacionServiceTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.436 s -- in cl.aquachile.aquafiles.service.EvaluacionServiceTest
-[INFO] Running cl.aquachile.aquafiles.service.CandidatoServicePostulacionTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.259 s -- in cl.aquachile.aquafiles.service.CandidatoServicePostulacionTest
-[INFO] Running cl.aquachile.aquafiles.service.CandidatoServiceEstadosTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in cl.aquachile.aquafiles.service.CandidatoServiceEstadosTest
-[INFO] Running cl.aquachile.aquafiles.service.ArchivoServiceTest
-[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.456 s -- in cl.aquachile.aquafiles.service.ArchivoServiceTest
-[INFO] Running cl.aquachile.aquafiles.service.ClienteGroqTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.091 s -- in cl.aquachile.aquafiles.service.ClienteGroqTest
-[INFO] Running cl.aquachile.aquafiles.service.OfertaServiceTest
-[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in cl.aquachile.aquafiles.service.OfertaServiceTest
-[INFO] Running cl.aquachile.aquafiles.service.IaServiceTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in cl.aquachile.aquafiles.service.IaServiceTest
-[INFO] Running cl.aquachile.aquafiles.service.UsuarioServiceTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.270 s -- in cl.aquachile.aquafiles.service.UsuarioServiceTest
+23:34:01.897 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [cl.aquachile.aquafiles.AquaFilesApplicationTests]: AquaFilesApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+23:34:02.245 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration cl.aquachile.aquafiles.AquaFilesApplication for test class cl.aquachile.aquafiles.AquaFilesApplicationTests
+23:34:02.790 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-12-09T23:34:03.736-03:00  INFO 9184 --- [aquafiles-backend] [           main] c.a.aquafiles.AquaFilesApplicationTests  : Starting AquaFilesApplicationTests using Java 21.0.13.1 with PID 9184 (started by rena4 in C:\Users\rena4\Repositorios\FullStack-II-002D-CasoAquaFiles\backend)
+2026-12-09T23:34:03.738-03:00  INFO 9184 --- [aquafiles-backend] [           main] c.a.aquafiles.AquaFilesApplicationTests  : The following 1 profile is active: "test"
+2026-12-09T23:34:05.903-03:00  INFO 9184 --- [aquafiles-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-09T23:34:06.063-03:00  INFO 9184 --- [aquafiles-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 135 ms. Found 5 JPA repository interfaces.
+2026-12-09T23:34:07.315-03:00  INFO 9184 --- [aquafiles-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-09T23:34:07.781-03:00  INFO 9184 --- [aquafiles-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:aquafiles user=SA
+2026-12-09T23:34:07.784-03:00  INFO 9184 --- [aquafiles-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-09T23:34:07.865-03:00  INFO 9184 --- [aquafiles-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:aquafiles (H2 2.3)
+2026-12-09T23:34:07.925-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-09T23:34:07.928-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 8 migrations (execution time 00:00.026s)
+2026-12-09T23:34:07.941-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-09T23:34:07.988-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-09T23:34:07.996-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - crear tabla usuarios"
+2026-12-09T23:34:08.016-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - crear tabla candidatos"
+2026-12-09T23:34:08.023-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - crear tabla archivos"
+2026-12-09T23:34:08.036-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - crear tabla evaluaciones"
+2026-12-09T23:34:08.045-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - agregar categoria archivos"
+2026-12-09T23:34:08.060-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - crear tabla ofertas"
+2026-12-09T23:34:08.072-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - crear tabla bitacora"
+2026-12-09T23:34:08.079-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - anotaciones y cierre ofertas"
+2026-12-09T23:34:08.103-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 8 migrations to schema "public", now at version v12 (execution time 00:00.061s)
+2026-12-09T23:34:08.205-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-09T23:34:08.289-03:00  INFO 9184 --- [aquafiles-backend] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.29.Final
+2026-12-09T23:34:08.346-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-09T23:34:08.788-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-09T23:34:08.917-03:00  INFO 9184 --- [aquafiles-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-09T23:34:10.255-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-09T23:34:10.259-03:00  INFO 9184 --- [aquafiles-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-09T23:34:10.632-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-09T23:34:12.847-03:00  WARN 9184 --- [aquafiles-backend] [           main] .s.s.UserDetailsServiceAutoConfiguration :
+
+Using generated security password: ed7a82a1-abc5-4adf-baec-72b6528c156c
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-09T23:34:12.861-03:00  INFO 9184 --- [aquafiles-backend] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-09T23:34:13.358-03:00  INFO 9184 --- [aquafiles-backend] [           main] c.a.aquafiles.AquaFilesApplicationTests  : Started AquaFilesApplicationTests in 10.602 seconds (process running for 13.767)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\rena4\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.7\byte-buddy-agent-1.17.7.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.72 s -- in cl.aquachile.aquafiles.AquaFilesApplicationTests
 [INFO] Running cl.aquachile.aquafiles.entity.EstadoCandidatoTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in cl.aquachile.aquafiles.entity.EstadoCandidatoTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in cl.aquachile.aquafiles.entity.EstadoCandidatoTest
+[INFO] Running cl.aquachile.aquafiles.integracion.ApiIntegracionTest
+2026-12-09T23:34:14.120-03:00  INFO 9184 --- [aquafiles-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [cl.aquachile.aquafiles.integracion.ApiIntegracionTest]: ApiIntegracionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-09T23:34:14.135-03:00  INFO 9184 --- [aquafiles-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration cl.aquachile.aquafiles.AquaFilesApplication for test class cl.aquachile.aquafiles.integracion.ApiIntegracionTest
+2026-12-09T23:34:14.140-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.s.b.d.r.RestartApplicationListener     : Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-12-09T23:34:14.173-03:00  INFO 9184 --- [aquafiles-backend] [           main] c.a.a.integracion.ApiIntegracionTest     : Starting ApiIntegracionTest using Java 21.0.13.1 with PID 9184 (started by rena4 in C:\Users\rena4\Repositorios\FullStack-II-002D-CasoAquaFiles\backend)
+2026-12-09T23:34:14.173-03:00  INFO 9184 --- [aquafiles-backend] [           main] c.a.a.integracion.ApiIntegracionTest     : The following 1 profile is active: "test"
+2026-12-09T23:34:14.430-03:00  INFO 9184 --- [aquafiles-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-09T23:34:14.448-03:00  INFO 9184 --- [aquafiles-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 16 ms. Found 5 JPA repository interfaces.
+2026-12-09T23:34:14.560-03:00  INFO 9184 --- [aquafiles-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-09T23:34:14.561-03:00  INFO 9184 --- [aquafiles-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:aquafiles user=SA
+2026-12-09T23:34:14.561-03:00  INFO 9184 --- [aquafiles-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-09T23:34:14.563-03:00  INFO 9184 --- [aquafiles-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:h2:mem:aquafiles (H2 2.3)
+2026-12-09T23:34:14.573-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 8 migrations (execution time 00:00.008s)
+2026-12-09T23:34:14.577-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 12
+2026-12-09T23:34:14.578-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-09T23:34:14.593-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-09T23:34:14.596-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-09T23:34:14.606-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-09T23:34:14.607-03:00  INFO 9184 --- [aquafiles-backend] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-2)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-09T23:34:14.676-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-09T23:34:14.677-03:00  INFO 9184 --- [aquafiles-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-09T23:34:14.830-03:00  WARN 9184 --- [aquafiles-backend] [           main] .s.s.UserDetailsServiceAutoConfiguration :
+
+Using generated security password: 24930397-0a1d-4ee7-9179-5a554104a5b2
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-09T23:34:14.831-03:00  INFO 9184 --- [aquafiles-backend] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-09T23:34:14.969-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-09T23:34:14.969-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-09T23:34:14.970-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-09T23:34:14.985-03:00  INFO 9184 --- [aquafiles-backend] [           main] c.a.a.integracion.ApiIntegracionTest     : Started ApiIntegracionTest in 0.846 seconds (process running for 15.395)
+2026-12-09T23:34:16.769-03:00  INFO 9184 --- [aquafiles-backend] [           main] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 575 ms
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.443 s -- in cl.aquachile.aquafiles.integracion.ApiIntegracionTest
+[INFO] Running cl.aquachile.aquafiles.service.ArchivoServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.207 s -- in cl.aquachile.aquafiles.service.ArchivoServiceTest
+[INFO] Running cl.aquachile.aquafiles.service.AuthServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.089 s -- in cl.aquachile.aquafiles.service.AuthServiceTest
+[INFO] Running cl.aquachile.aquafiles.service.CandidatoServiceEstadosTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.269 s -- in cl.aquachile.aquafiles.service.CandidatoServiceEstadosTest
+[INFO] Running cl.aquachile.aquafiles.service.CandidatoServicePostulacionTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in cl.aquachile.aquafiles.service.CandidatoServicePostulacionTest
+[INFO] Running cl.aquachile.aquafiles.service.ClienteGroqTest
+2026-12-09T23:34:19.242-03:00  WARN 9184 --- [aquafiles-backend] [           main] c.a.aquafiles.service.ClienteGroq        : Error de Groq 429: {"error":{"message":"Rate limit reached"}}
+2026-12-09T23:34:19.253-03:00  WARN 9184 --- [aquafiles-backend] [           main] c.a.aquafiles.service.ClienteGroq        : Error de Groq 500:
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.098 s -- in cl.aquachile.aquafiles.service.ClienteGroqTest
+[INFO] Running cl.aquachile.aquafiles.service.EvaluacionServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.082 s -- in cl.aquachile.aquafiles.service.EvaluacionServiceTest
+[INFO] Running cl.aquachile.aquafiles.service.IaServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.075 s -- in cl.aquachile.aquafiles.service.IaServiceTest
+[INFO] Running cl.aquachile.aquafiles.service.OfertaServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in cl.aquachile.aquafiles.service.OfertaServiceTest
+[INFO] Running cl.aquachile.aquafiles.service.UsuarioServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.218 s -- in cl.aquachile.aquafiles.service.UsuarioServiceTest
+[INFO] Running cl.aquachile.aquafiles.util.AnonimizadorTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in cl.aquachile.aquafiles.util.AnonimizadorTest
+[INFO] Running cl.aquachile.aquafiles.util.RutUtilTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in cl.aquachile.aquafiles.util.RutUtilTest
+[INFO]
 [INFO] Results:
-[INFO] Tests run: 62, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] Tests run: 70, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jacoco:0.8.13:report (reporte) @ aquafiles-backend ---
+[INFO] Loading execution data file C:\Users\rena4\Repositorios\FullStack-II-002D-CasoAquaFiles\backend\target\jacoco.exec
+[INFO] Analyzed bundle 'aquafiles-backend' with 65 classes
+[INFO]
+[INFO] --- jar:3.4.2:jar (default-jar) @ aquafiles-backend ---
+[INFO]
+[INFO] --- spring-boot:3.5.6:repackage (repackage) @ aquafiles-backend ---
+[INFO] Replacing main artifact C:\Users\rena4\Repositorios\FullStack-II-002D-CasoAquaFiles\backend\target\aquafiles-backend-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\rena4\Repositorios\FullStack-II-002D-CasoAquaFiles\backend\target\aquafiles-backend-0.0.1-SNAPSHOT.jar.original
+[INFO]
+[INFO] --- jacoco:0.8.13:check (minimo-85) @ aquafiles-backend ---
+[INFO] Loading execution data file C:\Users\rena4\Repositorios\FullStack-II-002D-CasoAquaFiles\backend\target\jacoco.exec
+[INFO] Analyzed bundle 'aquafiles-backend' with 65 classes
 [INFO] All coverage checks have been met.
+[INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  24.737 s
+[INFO] Finished at: 2026-12-09T23:34:21-03:00
+[INFO] ------------------------------------------------------------------------
