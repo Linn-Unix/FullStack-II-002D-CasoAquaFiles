@@ -155,6 +155,7 @@ En **Ofertas** se administran las ofertas del portal:
 | Editar | Ícono ✏️ |
 | Publicar | **Publicar**. La oferta aparece en el portal con la fecha del día |
 | Despublicar | **Despublicar**. Deja de verse en el portal, pero conserva sus postulaciones |
+| Cerrar | Primero despublica; luego elige **Cerrar oferta** y registra el motivo. La oferta queda cerrada y no acepta nuevas postulaciones |
 | Eliminar | Ícono 🗑️. Solo si la oferta no tiene postulaciones; si tiene, se debe despublicar |
 
 ![Administración de ofertas](manual/10_ofertas_admin.png)
@@ -179,8 +180,9 @@ El evaluador ve **solo** los candidatos derivados. No puede modificar la calific
 
 1. Selecciona al candidato en **Candidatos derivados**.
 2. Revisa su CV (botón **Descargar**) y las observaciones del analista.
-3. Elige la **Fecha de entrevista**. El estado pasa a **Agendado** y el postulante verá la fecha.
-4. (Opcional) En **Google Calendar y Meet**, ajusta la hora y presiona **Crear evento con Google Meet**. Google pedirá permiso a tu cuenta y creará la reunión de 30 minutos con invitación al correo del candidato.
+3. Si corresponde, registra la transcripción de la entrevista en la carpeta del candidato. Marca la autorización del candidato y sube un PDF, DOCX o TXT; solo el evaluador asignado puede hacerlo.
+4. Elige la **Fecha de entrevista**. El estado pasa a **Agendado** y el postulante verá la fecha.
+5. (Opcional) En **Google Calendar y Meet**, ajusta la hora y presiona **Crear evento con Google Meet**. Google pedirá permiso a tu cuenta y creará la reunión de 30 minutos con invitación al correo del candidato.
 
 ![Evaluación con Google Calendar](manual/13_evaluacion_google_calendar.png)
 
@@ -197,6 +199,10 @@ El evaluador ve **solo** los candidatos derivados. No puede modificar la calific
 ## 7. Preguntas frecuentes
 
 **¿Qué archivos acepta el CV?** PDF, DOC o DOCX de hasta 5 MB.
+
+**¿Cómo se suben anotaciones de entrevista?** El evaluador asignado debe registrar la autorización del candidato y subir un archivo PDF, DOCX o TXT desde su ficha.
+
+**¿Por qué no puedo postular a una oferta?** Solo se puede postular a una oferta publicada. Las ofertas cerradas ya no reciben postulaciones.
 
 **¿Puedo cambiar mi CV después de postular?** No desde el portal: por seguridad, cada postulación acepta un solo CV. Escribe al equipo de Reclutamiento.
 
