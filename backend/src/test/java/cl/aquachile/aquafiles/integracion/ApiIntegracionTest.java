@@ -88,6 +88,32 @@ class ApiIntegracionTest {
     }
 
     @Test
+    void laJefaturaSoloConsultaIndicadoresYNoPuedeModificar() throws Exception {
+        String jefatura = token("jefatura");
+
+        conToken(get(API + "/dashboard/jefatura"), jefatura)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plazoDias").value(7))
+                .andExpect(jsonPath("$.porResponsable").isArray());
+        conToken(get(API + "/dashboard/jefatura").param("etapa", "Pendiente"), jefatura)
+                .andExpect(status().isOk());
+        conToken(get(API + "/dashboard/jefatura").param("desde", "2026-12-10").param("hasta", "2026-12-01"), jefatura)
+                .andExpect(status().isBadRequest());
+        conToken(get(API + "/dashboard/resumen"), jefatura).andExpect(status().isOk());
+        conToken(get(API + "/dashboard/jefatura"), token("analista")).andExpect(status().isOk());
+        conToken(get(API + "/dashboard/jefatura"), token("evaluador")).andExpect(status().isForbidden());
+
+        // Sin permisos para modificar: candidatos, ofertas y evaluaciones le responden 403.
+        conToken(get(API + "/candidatos"), jefatura).andExpect(status().isForbidden());
+        conToken(patch(API + "/candidatos/1/aprobar").contentType(MediaType.APPLICATION_JSON).content("{}"), jefatura)
+                .andExpect(status().isForbidden());
+        conToken(post(API + "/ofertas").contentType(MediaType.APPLICATION_JSON).content("{}"), jefatura)
+                .andExpect(status().isForbidden());
+        conToken(put(API + "/evaluaciones/1").contentType(MediaType.APPLICATION_JSON).content("{}"), jefatura)
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void elTokenSePuedeRenovar() throws Exception {
         mvc.perform(post(API + "/auth/renovar").header("Authorization", "Bearer " + token("evaluador")))
                 .andExpect(status().isOk())
