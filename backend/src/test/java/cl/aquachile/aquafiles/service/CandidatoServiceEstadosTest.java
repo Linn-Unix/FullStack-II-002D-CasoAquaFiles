@@ -5,22 +5,27 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
 
 import java.time.LocalDate;
 import java.util.Optional;
 
+import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import cl.aquachile.aquafiles.dto.CandidatoRequest;
 import cl.aquachile.aquafiles.dto.CandidatoResponse;
+import cl.aquachile.aquafiles.entity.Bitacora;
 import cl.aquachile.aquafiles.entity.Candidato;
 import cl.aquachile.aquafiles.entity.EstadoCandidato;
 import cl.aquachile.aquafiles.exception.DatoInvalidoException;
 import cl.aquachile.aquafiles.exception.ReglaNegocioException;
 import cl.aquachile.aquafiles.repository.CandidatoRepository;
+import cl.aquachile.aquafiles.repository.BitacoraRepository;
 import cl.aquachile.aquafiles.repository.EvaluacionRepository;
 import cl.aquachile.aquafiles.repository.OfertaRepository;
 
@@ -29,6 +34,9 @@ class CandidatoServiceEstadosTest {
 
     @Mock
     private CandidatoRepository candidatoRepository;
+
+    @Mock
+    private BitacoraRepository bitacoraRepository;
 
     @Mock
     private EvaluacionRepository evaluacionRepository;
@@ -40,7 +48,8 @@ class CandidatoServiceEstadosTest {
 
     @BeforeEach
     void setUp() {
-        candidatoService = new CandidatoService(candidatoRepository, evaluacionRepository, ofertaRepository);
+        candidatoService = new CandidatoService(
+                candidatoRepository, evaluacionRepository, ofertaRepository, bitacoraRepository);
     }
 
     @Test
@@ -53,6 +62,12 @@ class CandidatoServiceEstadosTest {
         assertEquals(EstadoCandidato.DERIVADO, respuesta.estado());
         assertEquals(LocalDate.now(), candidato.getFechaDerivacion());
         verify(candidatoRepository).findById(1L);
+        ArgumentCaptor<Bitacora> registro = ArgumentCaptor.forClass(Bitacora.class);
+        verify(bitacoraRepository).save(registro.capture());
+        assertEquals("CAMBIO_ESTADO", registro.getValue().getAccion());
+        assertEquals(EstadoCandidato.APROBADO, registro.getValue().getEstadoAnterior());
+        assertEquals(EstadoCandidato.DERIVADO, registro.getValue().getEstadoNuevo());
+        assertEquals("sistema", registro.getValue().getUsuarioResponsable());
     }
 
     @Test
@@ -85,12 +100,36 @@ class CandidatoServiceEstadosTest {
 
         assertEquals(EstadoCandidato.DERIVADO, respuesta.estado());
         assertEquals("Luis Herrera", respuesta.responsable());
+        ArgumentCaptor<Bitacora> registro = ArgumentCaptor.forClass(Bitacora.class);
+        verify(bitacoraRepository).save(registro.capture());
+        assertEquals("DERIVACION", registro.getValue().getAccion());
+        assertEquals("Responsable: Luis Herrera", registro.getValue().getComentario());
     }
 
     @Test
     void derivarSinResponsableNoCambiaElEstado() {
         assertThrows(DatoInvalidoException.class, () -> candidatoService.derivar(1L, " "));
         verify(candidatoRepository, never()).findById(1L);
+    }
+
+    @Test
+    void registraCambiosDeObservacionesConElEstadoActual() {
+        Candidato candidato = candidato(EstadoCandidato.REVISION);
+        candidato.setObservaciones("Observación anterior");
+        when(candidatoRepository.findById(1L)).thenReturn(Optional.of(candidato));
+        when(candidatoRepository.existsByRutAndIdNot("15.678.432-K", 1L)).thenReturn(false);
+
+        candidatoService.actualizar(1L, new CandidatoRequest(
+                "Ana Postulante", "15.678.432-K", "ana@ejemplo.cl", "+56 9 1234 5678",
+                "Operaria de planta", "Operaciones", "Puerto Montt", "Cultivo", null,
+                "Nueva observación"));
+
+        ArgumentCaptor<Bitacora> registro = ArgumentCaptor.forClass(Bitacora.class);
+        verify(bitacoraRepository).save(registro.capture());
+        assertEquals("OBSERVACION", registro.getValue().getAccion());
+        assertEquals(EstadoCandidato.REVISION, registro.getValue().getEstadoAnterior());
+        assertEquals(EstadoCandidato.REVISION, registro.getValue().getEstadoNuevo());
+        assertEquals("Nueva observación", registro.getValue().getComentario());
     }
 
     private Candidato candidato(EstadoCandidato estado) {
