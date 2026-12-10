@@ -27,16 +27,16 @@ describe('DashboardPage', () => {
 
     // Una lista nueva con los mismos datos (como pasa al recargar desde la API) no repite la petición.
     rerender(<DashboardPage candidatos={candidatos.map((candidato) => ({ ...candidato }))} />)
-    expect(fetchFalso).toHaveBeenCalledTimes(1)
+    expect(fetchFalso).toHaveBeenCalledTimes(2)
 
     // Si cambia el estado de un candidato, sí se vuelve a pedir.
     rerender(<DashboardPage candidatos={[{ ...candidatos[0], estado: 'Aprobado técnicamente' }, candidatos[1]]} />)
     await screen.findByText('Pendientes')
-    expect(fetchFalso).toHaveBeenCalledTimes(2)
+    expect(fetchFalso).toHaveBeenCalledTimes(3)
   })
 
   it('muestra el error si la API falla', async () => {
-    simularApi({})
+    simularApi({ 'GET /notificaciones': { cuerpo: [] } })
     render(<DashboardPage candidatos={[]} />)
     expect(await screen.findByRole('alert')).toHaveTextContent(/ruta no simulada/i)
   })
