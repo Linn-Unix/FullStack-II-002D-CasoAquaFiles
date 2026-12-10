@@ -4,6 +4,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
 import AppNavbar from './components/AppNavbar'
 import RutaProtegida from './components/RutaProtegida'
+import TutorialGuiado from './components/TutorialGuiado'
 import { candidatosIniciales } from './data/candidatos'
 import { ROLES } from './data/roles'
 import DashboardPage from './pages/DashboardPage'
@@ -62,6 +63,7 @@ function App({ rolInicial = null }) {
   // 4. Modo oscuro activado o no.
   const [modoOscuro, setModoOscuro] = useState(false)
   const [apiDisponible, setApiDisponible] = useState(false)
+  const [forzarTutorialAbierto, setForzarTutorialAbierto] = useState(false)
 
   // Solo el analista necesita la lista completa de candidatos.
   // El evaluador trae sus datos desde /evaluaciones (no tiene permiso para /candidatos).
@@ -194,6 +196,7 @@ function App({ rolInicial = null }) {
 
   function cerrarSesion() {
     borrarSesion()
+    setForzarTutorialAbierto(false)
     // Se borran los datos del evaluador anterior para que el siguiente usuario no los vea.
     setEvaluaciones([])
     setEvaluacionesCargadas(false)
@@ -215,7 +218,19 @@ function App({ rolInicial = null }) {
 
   return (
     <div className={modoOscuro ? 'theme-dark' : ''}>
-      <AppNavbar rol={rol} nombreUsuario={nombreUsuario} alCerrarSesion={cerrarSesion} />
+      <AppNavbar
+        rol={rol}
+        nombreUsuario={nombreUsuario}
+        alCerrarSesion={cerrarSesion}
+        alVerTutorial={() => setForzarTutorialAbierto(true)}
+      />
+      <TutorialGuiado
+        key={`${rol}:${leerSesion()?.usuario ?? nombreUsuario}`}
+        rol={rol}
+        nombreUsuario={nombreUsuario}
+        forzarAbierto={forzarTutorialAbierto}
+        alCerrar={() => setForzarTutorialAbierto(false)}
+      />
       {errorApi && (
         <div className="container mt-3">
           <div className="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
