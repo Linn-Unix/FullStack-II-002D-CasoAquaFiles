@@ -1,0 +1,10 @@
+package cl.aquachile.aquafiles.entity;
+
+public enum EventoNotificacion {
+    POSTULACION_RECIBIDA,
+    NUEVA_POSTULACION_ANALISTA,
+    EVALUADOR_ASIGNADO,
+    ENTREVISTA_AGENDADA,
+    ENTREVISTA_REPROGRAMADA,
+    PROCESO_CERRADO
+}
