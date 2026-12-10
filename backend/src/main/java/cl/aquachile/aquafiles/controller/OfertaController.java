@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import cl.aquachile.aquafiles.dto.OfertaRequest;
+import cl.aquachile.aquafiles.dto.OfertaCierreRequest;
 import cl.aquachile.aquafiles.dto.OfertaResponse;
 import cl.aquachile.aquafiles.service.OfertaService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -67,6 +68,12 @@ public class OfertaController {
     @Operation(summary = "Quitar una oferta del portal")
     public OfertaResponse despublicar(@PathVariable Long id) {
         return ofertaService.despublicar(id);
+    }
+
+    @PatchMapping("/{id}/cerrar")
+    @Operation(summary = "Cerrar una oferta despublicada indicando el motivo")
+    public OfertaResponse cerrar(@PathVariable Long id, @Valid @RequestBody OfertaCierreRequest datos) {
+        return ofertaService.cerrar(id, datos.motivo());
     }
 
     @DeleteMapping("/{id}")
