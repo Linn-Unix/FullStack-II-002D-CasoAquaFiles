@@ -60,9 +60,14 @@ export function loginApi(usuario) {
       nombre: 'Luis Herrera',
       rol: 'EVALUADOR',
     },
+<<<<<<< HEAD
     jefatura: {
       nombre: 'Carolina Fuentes',
       rol: 'JEFATURA',
+    },
+    evaluadora: {
+      nombre: 'Andrea Vidal',
+      rol: 'EVALUADOR',
     },
   }[usuario]
 

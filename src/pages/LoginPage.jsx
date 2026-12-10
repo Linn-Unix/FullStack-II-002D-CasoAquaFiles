@@ -4,6 +4,12 @@ import BotonTema from '../components/BotonTema'
 import { RUTA_INICIAL } from '../data/usuarios'
 import { iniciarSesionApi } from '../services/authService'
 
+const cuentasSimuladas = [
+  { usuario: 'analista', nombre: 'Analista de Reclutamiento' },
+  { usuario: 'evaluador', nombre: 'Profesional Evaluador' },
+  { usuario: 'evaluadora', nombre: 'Profesional Evaluadora' },
+]
+
 // Página de inicio de sesión (ruta "/login") para el personal de AquaChile.
 // "alIniciarSesion" guarda en App el usuario que entró.
 function LoginPage({ modoOscuro, alCambiarTema, alIniciarSesion }) {
@@ -19,6 +25,11 @@ function LoginPage({ modoOscuro, alCambiarTema, alIniciarSesion }) {
   function cambiarCampo(evento) {
     const { name, value } = evento.target
     setDatos((actual) => ({ ...actual, [name]: value }))
+    setError('')
+  }
+
+  function seleccionarCuenta(usuario) {
+    setDatos((actual) => ({ ...actual, usuario, clave: '' }))
     setError('')
   }
 
@@ -50,6 +61,27 @@ function LoginPage({ modoOscuro, alCambiarTema, alIniciarSesion }) {
         <p className="tag">AquaChile · Personal interno</p>
         <h1>Iniciar sesión</h1>
         <p className="lead">Acceso solo para el equipo de Reclutamiento y los profesionales evaluadores.</p>
+
+        <fieldset className="demo-access">
+          <legend>Acceso corporativo (simulado)</legend>
+          <p>
+            No se conecta a Microsoft Entra ID. Elige una cuenta de prueba y escribe su contraseña;
+            la API autentica los datos y entrega el JWT.
+          </p>
+          <div className="demo-account-buttons">
+            {cuentasSimuladas.map((cuenta) => (
+              <button
+                key={cuenta.usuario}
+                className="btn btn-outline-primary btn-sm"
+                type="button"
+                aria-pressed={datos.usuario === cuenta.usuario}
+                onClick={() => seleccionarCuenta(cuenta.usuario)}
+              >
+                {cuenta.nombre} (simulado)
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
         <form className="login-form" onSubmit={enviar} noValidate>
           <label className="form-label fw-bold w-100">
