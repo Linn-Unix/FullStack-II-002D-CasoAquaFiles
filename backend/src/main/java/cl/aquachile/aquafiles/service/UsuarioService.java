@@ -30,13 +30,17 @@ public class UsuarioService {
 
     // 2. Crea un usuario guardando la clave CIFRADA, nunca la original.
     @Transactional
-    public Usuario crear(String usuario, String nombre, String claveSinCifrar, Rol rol) {
+    public Usuario crear(String usuario, String nombre, String correo, String claveSinCifrar, Rol rol) {
         String nombreUsuario = normalizar(usuario);
+        String correoNormalizado = normalizarCorreo(correo);
         if (usuarioRepository.existsByUsuario(nombreUsuario)) {
             throw new ReglaNegocioException("El usuario " + nombreUsuario + " ya existe.");
         }
+        if (correoNormalizado.isBlank() || usuarioRepository.existsByCorreo(correoNormalizado)) {
+            throw new ReglaNegocioException("El correo del usuario está vacío o ya existe.");
+        }
         String claveCifrada = passwordEncoder.encode(claveSinCifrar);
-        return usuarioRepository.save(new Usuario(nombreUsuario, nombre, claveCifrada, rol));
+        return usuarioRepository.save(new Usuario(nombreUsuario, nombre, correoNormalizado, claveCifrada, rol));
     }
 
     // 3. BCrypt compara la clave escrita con la cifrada (sin "descifrarla"). Lo usa el login.
@@ -52,7 +56,22 @@ public class UsuarioService {
                 .toList();
     }
 
+    public Optional<Usuario> buscarEvaluadorPorNombre(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            return Optional.empty();
+        }
+        return usuarioRepository.findByNombreIgnoreCaseAndRolAndActivoTrue(nombre.trim(), Rol.EVALUADOR);
+    }
+
+    public List<Usuario> usuariosActivosPorRol(Rol rol) {
+        return usuarioRepository.findByRolAndActivoTrueOrderByNombre(rol);
+    }
+
     private String normalizar(String usuario) {
         return usuario == null ? "" : usuario.trim().toLowerCase();
+    }
+
+    private String normalizarCorreo(String correo) {
+        return correo == null ? "" : correo.trim().toLowerCase();
     }
 }

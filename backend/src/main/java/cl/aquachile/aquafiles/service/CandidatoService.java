@@ -14,6 +14,7 @@ import cl.aquachile.aquafiles.entity.Candidato;
 import cl.aquachile.aquafiles.entity.EstadoCandidato;
 import cl.aquachile.aquafiles.entity.Evaluacion;
 import cl.aquachile.aquafiles.entity.Oferta;
+import cl.aquachile.aquafiles.entity.Usuario;
 import cl.aquachile.aquafiles.repository.EvaluacionRepository;
 import cl.aquachile.aquafiles.exception.DatoInvalidoException;
 import cl.aquachile.aquafiles.exception.RecursoNoEncontradoException;
@@ -29,13 +30,19 @@ public class CandidatoService {
     private final CandidatoRepository candidatoRepository;
     private final EvaluacionRepository evaluacionRepository;
     private final OfertaRepository ofertaRepository;
+    private final UsuarioService usuarioService;
+    private final NotificacionService notificacionService;
 
     public CandidatoService(CandidatoRepository candidatoRepository,
                             EvaluacionRepository evaluacionRepository,
-                            OfertaRepository ofertaRepository) {
+                            OfertaRepository ofertaRepository,
+                            UsuarioService usuarioService,
+                            NotificacionService notificacionService) {
         this.candidatoRepository = candidatoRepository;
         this.evaluacionRepository = evaluacionRepository;
         this.ofertaRepository = ofertaRepository;
+        this.usuarioService = usuarioService;
+        this.notificacionService = notificacionService;
     }
 
     public List<CandidatoResponse> listar(String busqueda, EstadoCandidato estado,
@@ -99,6 +106,7 @@ public class CandidatoService {
             candidato.setFamilia(oferta.getFamilia());
             candidato.setUbicacion(oferta.getUbicacion());
         }
+        notificacionService.notificarPostulacion(candidato);
         return PostulacionResponse.desde(candidato, null);
     }
 
@@ -144,9 +152,12 @@ public class CandidatoService {
         if (responsable == null || responsable.isBlank()) {
             throw new DatoInvalidoException("Selecciona el profesional responsable.");
         }
+        Usuario evaluador = usuarioService.buscarEvaluadorPorNombre(responsable.trim())
+                .orElseThrow(() -> new DatoInvalidoException("Selecciona un evaluador activo."));
         cambiarEstado(id, EstadoCandidato.DERIVADO);
         Candidato candidato = buscarEntidad(id);
         candidato.setResponsable(responsable.trim());
+        notificacionService.notificarAsignacion(candidato, evaluador);
         return CandidatoResponse.desde(candidato);
     }
 

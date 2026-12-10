@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Encabezado from '../components/Encabezado'
 import IndicadorCard from '../components/IndicadorCard'
+import NotificacionesTable from '../components/NotificacionesTable'
 import { obtenerResumen } from '../services/dashboardService'
 import { formatearFecha, obtenerEtapa } from '../utils/candidatos'
 
@@ -57,6 +58,8 @@ function DashboardPage({ candidatos, modoOscuro, alCambiarTema }) {
       {/* 4. Mensajes de carga y de error */}
       {cargando && <div className="alert alert-info" role="status">Cargando indicadores...</div>}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
+
+      <NotificacionesTable />
 
       {resumen && (
         <>

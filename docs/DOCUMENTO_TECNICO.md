@@ -32,11 +32,12 @@ flowchart LR
     B -->|archivos| S[/Carpeta privada<br/>ARCHIVOS_DIRECTORIO/]
     F -->|OAuth del evaluador| G[Google Calendar API]
     B -->|texto anonimizado + GROQ_API_KEY| X[IA en Groq]
+    B -->|correo transaccional| R[Resend]
 ```
 
 - **Frontend:** SPA en React. Llama a la API con `fetch` (`src/services/api.js`), que agrega el token, traduce los errores HTTP a mensajes en español y borra la sesión ante un 401.
 - **Backend:** monolito en capas `controller → service → repository → entity`. Toda la lógica de negocio (transiciones de estado, reglas de ofertas, validación de archivos) está en los servicios.
-- **Base de datos:** MySQL, versionada con migraciones Flyway (`V1` a `V6`).
+- **Base de datos:** MySQL, versionada con migraciones Flyway (`V1` a `V8`).
 
 ## 2. Tecnologías
 
@@ -48,7 +49,7 @@ flowchart LR
 | Base de datos | MySQL 8 + Flyway. H2 en memoria solo para las pruebas |
 | Documentación API | springdoc-openapi 2.8 (Swagger UI) |
 | Pruebas | Vitest, React Testing Library, user-event, `@vitest/coverage-v8` · JUnit 5, Mockito, MockMvc, JaCoCo |
-| Integraciones | Google Identity Services + Google Calendar API · IA en Groq · Apache PDFBox para leer el CV |
+| Integraciones | Google Identity Services + Google Calendar API · IA en Groq · Resend para correo transaccional · Apache PDFBox para leer el CV |
 
 ## 3. Modelo de datos
 
@@ -116,9 +117,19 @@ erDiagram
         bigint id PK
         varchar usuario UK
         varchar nombre
+        varchar correo UK
         varchar clave "BCrypt"
         varchar rol "ANALISTA | EVALUADOR"
         boolean activo
+    }
+    NOTIFICACIONES {
+        bigint id PK
+        varchar destinatario
+        varchar evento
+        varchar estado "ENVIADO | ERROR"
+        varchar id_resend
+        varchar detalle_error
+        datetime fecha_creacion
     }
 ```
 
@@ -140,6 +151,8 @@ erDiagram
 | V4 | Tabla `evaluaciones` |
 | V5 | Columna `archivos.categoria` (CV o INFORME) |
 | V6 | Tabla `ofertas` y `candidatos.oferta_id` |
+| V7 | Tabla e índice de `notificaciones` |
+| V8 | Correo único para usuarios internos |
 
 > Una migración ya aplicada **no se modifica**: Flyway valida su checksum. Los cambios nuevos van en `V7`, `V8`, etc.
 
@@ -176,6 +189,7 @@ erDiagram
 | POST | `/evaluaciones/{id}/informe` | Evaluador | Sube el informe y finaliza el proceso |
 | GET | `/usuarios/evaluadores` | Analista | Responsables disponibles |
 | GET | `/dashboard/resumen` | Analista | Indicadores del proceso |
+| GET | `/notificaciones` | Analista | Últimas 100 notificaciones, de la más reciente a la más antigua |
 | POST | `/ia/candidatos/{id}/analisis` | Analista | Sugerencia de la IA: puntaje orientativo, requisitos, fortalezas, brechas, preguntas y criterios |
 
 **Respuestas de error.** Todas tienen el mismo formato (`ManejadorErrores`):
@@ -193,6 +207,8 @@ erDiagram
 | 404 | El recurso no existe (o la oferta no está publicada, para el portal) |
 | 503 | El apoyo de IA no está configurado, se alcanzó el límite del plan gratuito o la IA no respondió (el resto del sistema sigue funcionando) |
 | 409 | Regla de negocio: RUT duplicado, cambio de estado no permitido, segundo CV, eliminar una oferta con postulaciones |
+
+**Correo con Resend.** `NotificacionService` envía avisos al postulante al recibir una postulación, al evaluador cuando se le asigna un caso y al postulante al agendar/reprogramar una entrevista o cerrar el proceso. También avisa al analista cuando llega una postulación. Cada intento registra destinatario, evento, estado, identificador de Resend o detalle de error. Una falla HTTP, de conexión o de configuración se registra como `ERROR` y no interrumpe el flujo principal; las plantillas no adjuntan el CV. El dashboard del analista consulta solo los 100 registros más recientes.
 
 ## 5. Autenticación JWT, sesión y permisos
 
@@ -326,6 +342,9 @@ sequenceDiagram
 | `GROQ_API_KEY` | Clave de Groq (empieza con `gsk_`). Sin ella, la IA responde 503 | (vacía) |
 | `GROQ_MODELO` | Modelo de Groq | `qwen/qwen3.8-27b` |
 | `GROQ_URL` | Dirección de la API | `https://api.groq.com/openai/v1/chat/completions` |
+| `RESEND_API_URL` | Endpoint de Resend | `https://api.resend.com/emails` |
+| `RESEND_API_KEY` | Clave secreta de Resend (solo backend) | (vacía) |
+| `RESEND_FROM_EMAIL` | Remitente verificado en Resend | (vacío) |
 | `PORT` | Puerto HTTP | `8080` |
 
 **Frontend** (`.env.local`, ver `.env.example`):
