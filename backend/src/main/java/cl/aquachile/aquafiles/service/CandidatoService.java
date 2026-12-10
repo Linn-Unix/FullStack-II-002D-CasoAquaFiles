@@ -11,6 +11,7 @@ import cl.aquachile.aquafiles.dto.CandidatoResponse;
 import cl.aquachile.aquafiles.dto.PostulacionRequest;
 import cl.aquachile.aquafiles.dto.PostulacionResponse;
 import cl.aquachile.aquafiles.entity.Candidato;
+import cl.aquachile.aquafiles.entity.EstadoOferta;
 import cl.aquachile.aquafiles.entity.EstadoCandidato;
 import cl.aquachile.aquafiles.entity.Evaluacion;
 import cl.aquachile.aquafiles.entity.Oferta;
@@ -87,9 +88,16 @@ public class CandidatoService {
         // se toman de la oferta para que la postulación quede coherente con ella.
         Oferta oferta = null;
         if (datos.ofertaId() != null) {
-            oferta = ofertaRepository.findByIdAndPublicadaTrue(datos.ofertaId())
+            oferta = ofertaRepository.findById(datos.ofertaId())
                     .orElseThrow(() -> new RecursoNoEncontradoException(
                             "La oferta " + datos.ofertaId() + " no existe o ya no está publicada."));
+            if (oferta.getEstado() == EstadoOferta.CERRADA) {
+                throw new ReglaNegocioException("La oferta está cerrada y no recibe nuevas postulaciones.");
+            }
+            if (!oferta.isPublicada()) {
+                throw new RecursoNoEncontradoException(
+                        "La oferta " + datos.ofertaId() + " no existe o ya no está publicada.");
+            }
         }
 
         Candidato candidato = crearEntidad(datos.comoCandidato());
