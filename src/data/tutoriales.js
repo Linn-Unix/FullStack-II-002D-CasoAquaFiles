@@ -15,4 +15,10 @@ export const TUTORIALES = {
     { titulo: 'Coordina la reunión', descripcion: 'Si lo necesitas, puedes crear un evento de Google Calendar con Meet desde la ficha.' },
     { titulo: 'Registra y cierra', descripcion: 'Guarda el resultado y las observaciones; al subir el informe final, el proceso queda cerrado.' },
   ],
+  [ROLES.JEFATURA]: [
+    { titulo: 'Consulta el panel de jefatura', descripcion: 'Este panel es de solo consulta y resume el avance de las postulaciones; no permite modificar candidatos ni evaluaciones.' },
+    { titulo: 'Revisa los indicadores', descripcion: 'Consulta postulaciones, pendientes, casos en proceso, entrevistas agendadas, finalizadas y casos atrasados.' },
+    { titulo: 'Filtra el seguimiento', descripcion: 'Filtra por responsable, etapa y rango de fechas; usa Limpiar filtros para volver a la vista general.' },
+    { titulo: 'Monitorea la carga y los plazos', descripcion: 'Revisa la carga de trabajo por responsable y los casos atrasados para identificar dónde se requiere seguimiento.' },
+  ],
 }

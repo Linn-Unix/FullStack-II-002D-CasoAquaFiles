@@ -48,4 +48,12 @@ describe('TutorialGuiado', () => {
     render(<TutorialGuiado rol={ROLES.PSICOLOGO} nombreUsuario="Luis Herrera" />)
     expect(await screen.findByRole('dialog')).toHaveTextContent('Revisa los casos asignados')
   })
+
+  it('presenta una guía de solo consulta para jefatura', async () => {
+    guardarSesion({ token: 'jwt', usuario: 'jefatura' })
+    render(<TutorialGuiado rol={ROLES.JEFATURA} nombreUsuario="Carolina Fuentes" />)
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Consulta el panel de jefatura')
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Siguiente' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('Revisa los indicadores')
+  })
 })

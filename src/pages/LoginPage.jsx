@@ -8,6 +8,7 @@ const cuentasSimuladas = [
   { usuario: 'analista', nombre: 'Analista de Reclutamiento' },
   { usuario: 'evaluador', nombre: 'Profesional Evaluador' },
   { usuario: 'evaluadora', nombre: 'Profesional Evaluadora' },
+  { usuario: 'jefatura', nombre: 'Jefatura' },
 ]
 
 // Página de inicio de sesión (ruta "/login") para el personal de AquaChile.
