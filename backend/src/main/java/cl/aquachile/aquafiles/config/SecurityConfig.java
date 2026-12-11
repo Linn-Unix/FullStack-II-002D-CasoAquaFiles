@@ -62,6 +62,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/archivos/*").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/candidatos/**").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/dashboard/**").hasRole("ANALISTA")
+                        .requestMatchers("/api/v1/notificaciones/**").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/ofertas/**").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/usuarios/**").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/ia/**").hasRole("ANALISTA")

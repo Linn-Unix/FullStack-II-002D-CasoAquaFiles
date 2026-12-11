@@ -77,6 +77,12 @@ class ApiIntegracionTest {
                 .andExpect(status().isForbidden());
         mvc.perform(get(API + "/dashboard/resumen").header("Authorization", "Bearer " + evaluador))
                 .andExpect(status().isForbidden());
+        mvc.perform(get(API + "/notificaciones")).andExpect(status().isUnauthorized());
+        mvc.perform(get(API + "/notificaciones").header("Authorization", "Bearer " + evaluador))
+                .andExpect(status().isForbidden());
+        conToken(get(API + "/notificaciones"), token("analista"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
         mvc.perform(get(API + "/evaluaciones").header("Authorization", "Bearer " + token("analista")))
                 .andExpect(status().isForbidden());
     }

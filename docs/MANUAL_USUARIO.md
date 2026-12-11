@@ -168,6 +168,8 @@ Cada oferta registra: cargo, categoría, ubicación, modalidad, cupos, sueldo m�
 
 Resume el proceso con los estados de referencia **Pendiente**, **En proceso** y **Finalizada**, la cantidad por familia de cargo y por ubicación, los tiempos promedio y el responsable de cada solicitud.
 
+También muestra el **historial de las últimas 100 notificaciones**, con fecha, destinatario, evento y resultado. Si un correo no pudo enviarse, aparece como **Error** con el detalle disponible; esto no detiene la postulación ni el avance del proceso. Los correos se habilitan cuando el backend tiene configurados Resend y un remitente verificado. El CV nunca se adjunta a estos mensajes.
+
 ![Dashboard](manual/12_dashboard.png)
 
 ---

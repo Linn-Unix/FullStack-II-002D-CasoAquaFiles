@@ -13,6 +13,12 @@ function mostrar(rol, nombreUsuario = '') {
 }
 
 describe('AppNavbar', () => {
+  it('mantiene la marca de texto sin depender de un archivo de logo', () => {
+    mostrar(null)
+    expect(screen.getByRole('link', { name: 'AquaFiles' })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Logo de AquaChile' })).not.toBeInTheDocument()
+  })
+
   it('al postulante no le muestra rol ni "Cerrar sesión", porque no tiene cuenta', () => {
     mostrar(ROLES.POSTULANTE)
     expect(screen.getByRole('link', { name: 'Mi postulación' })).toBeInTheDocument()

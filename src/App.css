@@ -1156,22 +1156,6 @@ h2 {
   gap: 12px;
 }
 
-.navbar-brand-divider {
-  background: #ffffff66;
-  height: 24px;
-  width: 1px;
-}
-
-.navbar-brand-logo {
-  background: #fff;
-  border-radius: 4px;
-  display: block;
-  height: 32px;
-  object-fit: cover;
-  object-position: center;
-  width: 104px;
-}
-
 .navbar-aqua .nav-link {
   color: #ffffffcc;
 }
