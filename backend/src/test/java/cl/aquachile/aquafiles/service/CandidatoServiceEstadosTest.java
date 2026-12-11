@@ -22,6 +22,8 @@ import cl.aquachile.aquafiles.dto.CandidatoResponse;
 import cl.aquachile.aquafiles.entity.Bitacora;
 import cl.aquachile.aquafiles.entity.Candidato;
 import cl.aquachile.aquafiles.entity.EstadoCandidato;
+import cl.aquachile.aquafiles.entity.Rol;
+import cl.aquachile.aquafiles.entity.Usuario;
 import cl.aquachile.aquafiles.exception.DatoInvalidoException;
 import cl.aquachile.aquafiles.exception.ReglaNegocioException;
 import cl.aquachile.aquafiles.repository.CandidatoRepository;
@@ -44,12 +46,19 @@ class CandidatoServiceEstadosTest {
     @Mock
     private OfertaRepository ofertaRepository;
 
+    @Mock
+    private UsuarioService usuarioService;
+
+    @Mock
+    private NotificacionService notificacionService;
+
     private CandidatoService candidatoService;
 
     @BeforeEach
     void setUp() {
         candidatoService = new CandidatoService(
-                candidatoRepository, evaluacionRepository, ofertaRepository, bitacoraRepository);
+                candidatoRepository, evaluacionRepository, ofertaRepository, bitacoraRepository,
+                usuarioService, notificacionService);
     }
 
     @Test
@@ -94,7 +103,9 @@ class CandidatoServiceEstadosTest {
     @Test
     void derivarGuardaElResponsable() {
         Candidato candidato = candidato(EstadoCandidato.APROBADO);
+        Usuario evaluador = new Usuario("evaluador", "Luis Herrera", "luis@aquachile.cl", "hash", Rol.EVALUADOR);
         when(candidatoRepository.findById(1L)).thenReturn(Optional.of(candidato));
+        when(usuarioService.buscarEvaluadorPorNombre("Luis Herrera")).thenReturn(Optional.of(evaluador));
 
         CandidatoResponse respuesta = candidatoService.derivar(1L, "  Luis Herrera ");
 
@@ -104,6 +115,7 @@ class CandidatoServiceEstadosTest {
         verify(bitacoraRepository).save(registro.capture());
         assertEquals("DERIVACION", registro.getValue().getAccion());
         assertEquals("Responsable: Luis Herrera", registro.getValue().getComentario());
+        verify(notificacionService).notificarAsignacion(candidato, evaluador);
     }
 
     @Test

@@ -33,9 +33,9 @@ public class DatosIniciales implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        crearSiNoExiste("analista", "Rosa Martínez", Rol.ANALISTA);
-        crearSiNoExiste("evaluador", "Luis Herrera", Rol.EVALUADOR);
-        crearSiNoExiste("evaluadora", "Andrea Vidal", Rol.EVALUADOR);
+        crearSiNoExiste("analista", "Rosa Martínez", "rosa.martinez.eft@aquachile.cl", Rol.ANALISTA);
+        crearSiNoExiste("evaluador", "Luis Herrera", "luis.herrera.eft@aquachile.cl", Rol.EVALUADOR);
+        crearSiNoExiste("evaluadora", "Andrea Vidal", "andrea.vidal.eft@aquachile.cl", Rol.EVALUADOR);
         crearOfertasDeEjemplo();
     }
 
@@ -85,9 +85,9 @@ public class DatosIniciales implements CommandLineRunner {
     }
 
     // Si ya existe, no hace nada: así no se duplica cada vez que enciendo el backend.
-    private void crearSiNoExiste(String usuario, String nombre, Rol rol) {
+    private void crearSiNoExiste(String usuario, String nombre, String correo, Rol rol) {
         if (usuarioService.buscarPorUsuario(usuario).isEmpty()) {
-            usuarioService.crear(usuario, nombre, clavePrueba, rol);
+            usuarioService.crear(usuario, nombre, correo, clavePrueba, rol);
         }
     }
 }

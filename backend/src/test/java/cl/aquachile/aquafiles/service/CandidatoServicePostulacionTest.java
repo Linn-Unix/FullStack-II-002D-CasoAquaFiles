@@ -41,12 +41,19 @@ class CandidatoServicePostulacionTest {
     @Mock
     private BitacoraRepository bitacoraRepository;
 
+    @Mock
+    private UsuarioService usuarioService;
+
+    @Mock
+    private NotificacionService notificacionService;
+
     private CandidatoService candidatoService;
 
     @BeforeEach
     void setUp() {
         candidatoService = new CandidatoService(
-                candidatoRepository, evaluacionRepository, ofertaRepository, bitacoraRepository);
+                candidatoRepository, evaluacionRepository, ofertaRepository, bitacoraRepository,
+                usuarioService, notificacionService);
     }
 
     @Test
@@ -61,6 +68,7 @@ class CandidatoServicePostulacionTest {
         assertEquals(EstadoCandidato.REVISION, respuesta.estado());
         assertEquals("En revisión técnica", respuesta.estadoGeneral());
         verify(candidatoRepository).save(any(Candidato.class));
+        verify(notificacionService).notificarPostulacion(any(Candidato.class));
     }
 
     @Test
