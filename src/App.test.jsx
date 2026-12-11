@@ -41,7 +41,7 @@ function prepararSesionApi(rol = ROLES.SUPERVISOR) {
 describe('Navegación con React Router', () => {
   it('el inicio muestra el acceso del postulante y del personal', () => {
     renderizarApp('/')
-    expect(screen.getByText('AquaChile · Gestión Laboral')).toBeInTheDocument()
+    expect(screen.getByText('AquaFiles · Gestión Laboral')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /postulante/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /personal aquachile/i })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /analista de reclutamiento/i })).not.toBeInTheDocument()
