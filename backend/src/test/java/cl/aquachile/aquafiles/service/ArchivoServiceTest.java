@@ -138,7 +138,8 @@ class ArchivoServiceTest {
         candidato.setResponsable("Luis Herrera");
         when(candidatoService.buscarEntidad(7L)).thenReturn(candidato);
         when(usuarioService.buscarPorUsuario("evaluador"))
-                .thenReturn(Optional.of(new Usuario("evaluador", "Luis Herrera", "hash", Rol.EVALUADOR)));
+                .thenReturn(Optional.of(new Usuario(
+                        "evaluador", "Luis Herrera", "luis@aquachile.cl", "hash", Rol.EVALUADOR)));
         org.mockito.ArgumentCaptor<Archivo> guardado = org.mockito.ArgumentCaptor.forClass(Archivo.class);
         when(archivoRepository.save(guardado.capture())).thenAnswer(invocacion -> invocacion.getArgument(0));
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
@@ -160,7 +161,8 @@ class ArchivoServiceTest {
         candidato.setResponsable("Luis Herrera");
         when(candidatoService.buscarEntidad(7L)).thenReturn(candidato);
         when(usuarioService.buscarPorUsuario("evaluador"))
-                .thenReturn(Optional.of(new Usuario("evaluador", "Luis Herrera", "hash", Rol.EVALUADOR)));
+                .thenReturn(Optional.of(new Usuario(
+                        "evaluador", "Luis Herrera", "luis@aquachile.cl", "hash", Rol.EVALUADOR)));
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 "evaluador", null, List.of(new SimpleGrantedAuthority("ROLE_EVALUADOR"))));
 
