@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { NOMBRES_ROL, ROLES } from '../data/roles'
+import logoAquaChile from '../assets/aquachile-logo.png'
 
 // 1. Enlaces del menú. Cada enlace indica qué rol lo puede ver.
 const enlaces = [
@@ -15,7 +16,9 @@ function AppNavbar({ rol, nombreUsuario, alCerrarSesion }) {
   const navegar = useNavigate()
 
   // 2. filter() deja solo el enlace que corresponde al rol actual.
-  const enlacesVisibles = enlaces.filter((enlace) => enlace.rol === rol)
+  //    Mientras nadie del personal inicie sesión, se muestra el menú del postulante ("Mi postulación").
+  const rolDelMenu = rol ?? ROLES.POSTULANTE
+  const enlacesVisibles = enlaces.filter((enlace) => enlace.rol === rolDelMenu)
 
   // El postulante no inicia sesión (no tiene cuenta): solo el personal interno ve su nombre, su rol y "Cerrar sesión".
   const conSesion = Boolean(rol) && rol !== ROLES.POSTULANTE
@@ -30,7 +33,9 @@ function AppNavbar({ rol, nombreUsuario, alCerrarSesion }) {
     <nav className="navbar navbar-expand-lg navbar-aqua" data-bs-theme="dark">
       <div className="container">
         <Link className="navbar-brand" to="/">
-          AquaFiles
+          <span>AquaFiles</span>
+          <span className="navbar-brand-divider" aria-hidden="true" />
+          <img className="navbar-brand-logo" src={logoAquaChile} alt="Logo de AquaChile" />
         </Link>
 
         {/* 4. Este botón aparece cuando la pantalla es pequeña y abre/cierra el menú. */}
