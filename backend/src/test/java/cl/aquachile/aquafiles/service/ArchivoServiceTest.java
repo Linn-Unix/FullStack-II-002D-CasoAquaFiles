@@ -132,7 +132,9 @@ class ArchivoServiceTest {
 
         ArchivoService.ArchivoDescarga descarga = archivoService.descargar(1L);
         assertEquals("cv.pdf", descarga.nombre());
-        assertEquals("hola", new String(descarga.recurso().getInputStream().readAllBytes()));
+        try (var contenido = descarga.recurso().getInputStream()) {
+            assertEquals("hola", new String(contenido.readAllBytes()));
+        }
 
         archivoService.eliminar(1L);
         verify(archivoRepository).delete(guardado.getValue());

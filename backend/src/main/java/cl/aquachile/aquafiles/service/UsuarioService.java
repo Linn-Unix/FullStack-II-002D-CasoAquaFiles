@@ -1,7 +1,9 @@
 package cl.aquachile.aquafiles.service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,9 @@ import cl.aquachile.aquafiles.repository.UsuarioRepository;
 
 @Service
 public class UsuarioService {
+
+    private static final Pattern CORREO_AQUACHILE =
+            Pattern.compile("^[a-z0-9._%+-]+@aquachile\\.cl$");
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -36,11 +41,18 @@ public class UsuarioService {
         if (usuarioRepository.existsByUsuario(nombreUsuario)) {
             throw new ReglaNegocioException("El usuario " + nombreUsuario + " ya existe.");
         }
-        if (correoNormalizado.isBlank() || usuarioRepository.existsByCorreo(correoNormalizado)) {
-            throw new ReglaNegocioException("El correo del usuario está vacío o ya existe.");
+        if (!correoCorporativoValido(correoNormalizado)) {
+            throw new ReglaNegocioException("Ingresa un correo corporativo válido de @aquachile.cl.");
+        }
+        if (usuarioRepository.existsByCorreo(correoNormalizado)) {
+            throw new ReglaNegocioException("El correo del usuario ya existe.");
         }
         String claveCifrada = passwordEncoder.encode(claveSinCifrar);
         return usuarioRepository.save(new Usuario(nombreUsuario, nombre, correoNormalizado, claveCifrada, rol));
+    }
+
+    public boolean correoCorporativoValido(String correo) {
+        return correo != null && CORREO_AQUACHILE.matcher(correo.trim().toLowerCase(Locale.ROOT)).matches();
     }
 
     // 3. BCrypt compara la clave escrita con la cifrada (sin "descifrarla"). Lo usa el login.
@@ -72,6 +84,6 @@ public class UsuarioService {
     }
 
     private String normalizarCorreo(String correo) {
-        return correo == null ? "" : correo.trim().toLowerCase();
+        return correo == null ? "" : correo.trim().toLowerCase(Locale.ROOT);
     }
 }

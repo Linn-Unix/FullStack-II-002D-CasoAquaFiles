@@ -85,7 +85,9 @@ Verás el estado general de tu proceso: **En revisión técnica → Agendado →
 ## 4. Inicio de sesión del personal
 
 1. En el inicio, elige **Personal AquaChile**.
-2. Escribe tu usuario y contraseña y presiona **Ingresar**.
+2. Escribe tu usuario y contraseña y presiona **Ingresar**. Las cuentas internas deben tener un correo corporativo `@aquachile.cl`; el login conserva el usuario y la contraseña.
+
+En **Acceso corporativo (simulado)** puedes seleccionar una cuenta de prueba para completar el usuario. Debes escribir la contraseña y presionar **Ingresar**: el servidor verifica las credenciales y entrega el JWT. Esta opción **no se conecta a Microsoft Entra ID** ni representa autenticación real con Microsoft.
 
 **Usuarios de prueba (ficticios):**
 
@@ -104,6 +106,10 @@ Si alguien intenta abrir una pantalla interna sin iniciar sesión (o con un rol 
 ![Acceso restringido](manual/06_acceso_restringido.png)
 
 Para salir, presiona **Cerrar sesión** en el menú.
+
+### Guía contextual
+
+Al entrar por primera vez con una cuenta interna aparece una guía breve con pasos correspondientes a su rol. Usa **Siguiente** y **Anterior**, o cierra la guía; la aplicación recuerda que ya la viste para esa cuenta y rol. Para abrirla otra vez, presiona **Ver tutorial** en el menú. La guía de demostración tampoco habilita funciones de Microsoft Entra ID.
 
 ---
 

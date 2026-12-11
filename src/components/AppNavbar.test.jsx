@@ -1,13 +1,13 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import AppNavbar from './AppNavbar'
 import { ROLES } from '../data/roles'
 
-function mostrar(rol, nombreUsuario = '') {
+function mostrar(rol, nombreUsuario = '', alVerTutorial = () => {}) {
   render(
     <MemoryRouter>
-      <AppNavbar rol={rol} nombreUsuario={nombreUsuario} alCerrarSesion={() => {}} />
+      <AppNavbar rol={rol} nombreUsuario={nombreUsuario} alCerrarSesion={() => {}} alVerTutorial={alVerTutorial} />
     </MemoryRouter>,
   )
 }
@@ -56,5 +56,12 @@ describe('AppNavbar', () => {
     mostrar(ROLES.PSICOLOGO, 'Luis Herrera')
     expect(screen.getByRole('link', { name: 'Evaluaciones' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /cerrar sesión/i })).toBeInTheDocument()
+  })
+
+  it('ofrece reabrir el tutorial al personal interno', () => {
+    const alVerTutorial = vi.fn()
+    mostrar(ROLES.SUPERVISOR, 'Rosa Martínez', alVerTutorial)
+    fireEvent.click(screen.getByRole('button', { name: 'Ver tutorial' }))
+    expect(alVerTutorial).toHaveBeenCalledOnce()
   })
 })

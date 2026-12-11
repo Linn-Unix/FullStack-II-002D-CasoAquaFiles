@@ -13,7 +13,7 @@ const enlaces = [
 ]
 
 // Navegación principal. Recibe por props el rol, el nombre del usuario y la función para salir.
-function AppNavbar({ rol, nombreUsuario, alCerrarSesion }) {
+function AppNavbar({ rol, nombreUsuario, alCerrarSesion, alVerTutorial }) {
   const navegar = useNavigate()
 
   // 2. filter() deja solo el enlace que corresponde al rol actual.
@@ -71,6 +71,9 @@ function AppNavbar({ rol, nombreUsuario, alCerrarSesion }) {
                 <span className="badge rounded-pill text-bg-light ms-lg-2">
                   {nombreUsuario ? `${nombreUsuario} · ` : ''}{NOMBRES_ROL[rol]}
                 </span>
+                <button className="btn btn-outline-light btn-sm ms-lg-2 mt-2 mt-lg-0" type="button" onClick={() => alVerTutorial?.()}>
+                  Ver tutorial
+                </button>
                 <button className="btn btn-outline-light btn-sm ms-lg-2 mt-2 mt-lg-0" type="button" onClick={cerrarSesion}>
                   <i className="bi bi-box-arrow-right" /> Cerrar sesión
                 </button>

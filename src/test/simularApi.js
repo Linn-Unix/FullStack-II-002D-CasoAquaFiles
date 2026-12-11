@@ -64,6 +64,10 @@ export function loginApi(usuario) {
       nombre: 'Carolina Fuentes',
       rol: 'JEFATURA',
     },
+    evaluadora: {
+      nombre: 'Andrea Vidal',
+      rol: 'EVALUADOR',
+    },
   }[usuario]
 
   return {
