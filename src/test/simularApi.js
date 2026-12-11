@@ -60,6 +60,10 @@ export function loginApi(usuario) {
       nombre: 'Luis Herrera',
       rol: 'EVALUADOR',
     },
+    jefatura: {
+      nombre: 'Carolina Fuentes',
+      rol: 'JEFATURA',
+    },
   }[usuario]
 
   return {

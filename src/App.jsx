@@ -9,6 +9,7 @@ import { ROLES } from './data/roles'
 import DashboardPage from './pages/DashboardPage'
 import DetalleOfertaPage from './pages/DetalleOfertaPage'
 import InicioPage from './pages/InicioPage'
+import JefaturaPage from './pages/JefaturaPage'
 import LoginPage from './pages/LoginPage'
 import NoEncontradaPage from './pages/NoEncontradaPage'
 import OfertasAdminPage from './pages/OfertasAdminPage'
@@ -273,6 +274,14 @@ function App({ rolInicial = null }) {
           element={
             <RutaProtegida rolActual={rol} rolesPermitidos={[ROLES.SUPERVISOR]}>
               <DashboardPage {...propsTema} candidatos={candidatos} />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/jefatura"
+          element={
+            <RutaProtegida rolActual={rol} rolesPermitidos={[ROLES.JEFATURA]}>
+              <JefaturaPage {...propsTema} />
             </RutaProtegida>
           }
         />
