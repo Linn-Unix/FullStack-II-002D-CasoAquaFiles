@@ -4,8 +4,8 @@
 
 | Proyecto | Herramientas | Pruebas | Cobertura de líneas | Mínimo exigido |
 | :--- | :--- | :---: | :---: | :---: |
-| **Frontend** | Vitest + React Testing Library + user-event + `@vitest/coverage-v8` | **106** en 21 archivos | **93,20 %** | 85 % ✅ |
-| **Backend** | JUnit 5 + Mockito + MockMvc + JaCoCo | **70** en 14 clases | **95,2 %** | 85 % ✅ |
+| **Frontend** | Vitest + React Testing Library + user-event + `@vitest/coverage-v8` | **129** en 26 archivos | **93,73 %** | 85 % ✅ |
+| **Backend** | JUnit 5 + Mockito + MockMvc + JaCoCo | **94** en 18 clases | **95,95 %** | 85 % ✅ |
 
 Las dos coberturas se miden por separado y cada proyecto **falla automáticamente** si sus líneas cubiertas bajan del 85 %:
 - Frontend: `thresholds` en `vite.config.ts`.
@@ -21,7 +21,7 @@ Las pruebas usan solo **datos ficticios** y **CV de prueba**.
 
 ```bash
 npm install
-npm run test:run      # ejecuta las 106 pruebas
+npm run test:run      # ejecuta las 129 pruebas
 npm run coverage      # pruebas + reporte de cobertura (coverage/index.html)
 ```
 
@@ -29,7 +29,7 @@ npm run coverage      # pruebas + reporte de cobertura (coverage/index.html)
 
 ```bash
 cd backend
-mvn test              # ejecuta las 70 pruebas y genera target/site/jacoco/index.html
+mvn test              # ejecuta las 94 pruebas y genera target/site/jacoco/index.html
 mvn verify            # además comprueba el mínimo de 85 %
 ```
 
@@ -39,7 +39,7 @@ mvn verify            # además comprueba el mínimo de 85 %
 
 ## 2. Resultados del frontend
 
-![Resultado de Vitest](evidencias/vitest.png)
+Resultado actualizado: [evidencias/pruebas-frontend.txt](evidencias/pruebas-frontend.txt).
 
 | Archivo | Pruebas | Qué prueba |
 | :--- | :---: | :--- |
@@ -69,26 +69,24 @@ mvn verify            # además comprueba el mínimo de 85 %
 
 ### Cobertura del frontend
 
-![Cobertura del frontend](evidencias/cobertura-frontend.png)
-
 | Métrica | Resultado |
 | :--- | :---: |
-| Líneas | **93,20 %** |
-| Sentencias | 91,85 % |
-| Funciones | 92,75 % |
-| Ramas | 88,76 % |
+| Líneas | **93,73 %** |
+| Sentencias | 92,49 % |
+| Funciones | 92,08 % |
+| Ramas | 88,64 % |
 
-Detalle por archivo: [`evidencias/cobertura-frontend.txt`](evidencias/cobertura-frontend.txt).
+Resultados de la ejecución: [`evidencias/cobertura-frontend.txt`](evidencias/cobertura-frontend.txt). El detalle por archivo se genera en `coverage/index.html` al ejecutar `npm run coverage`.
 
 ---
 
 ## 3. Resultados del backend
 
-![Resultado de mvn verify](evidencias/junit.png)
+Resultado actualizado: [evidencias/pruebas-backend.txt](evidencias/pruebas-backend.txt).
 
 | Clase | Pruebas | Tipo | Qué prueba |
 | :--- | :---: | :--- | :--- |
-| `integracion.ApiIntegracionTest` | 11 | Integración (MockMvc + H2) | Flujo completo por HTTP, autorización de anotaciones y cierre de ofertas |
+| `integracion.ApiIntegracionTest` | 13 | Integración (MockMvc + H2) | Flujos HTTP, autorización de anotaciones, cierre de ofertas y control de acceso |
 | `service.IaServiceTest` | 4 | Unitaria | Datos anonimizados enviados a la IA, lectura del JSON, requisitos, puntaje 0–100, sin clave |
 | `service.ClienteGroqTest` | 5 | Unitaria (servidor simulado) | Modelo, parámetros y clave enviados a Groq; límite gratuito (429), errores y respuesta vacía |
 | `util.AnonimizadorTest` | 3 | Unitaria | Quita nombre (con o sin tildes), RUT, correo y teléfono |
@@ -96,30 +94,32 @@ Detalle por archivo: [`evidencias/cobertura-frontend.txt`](evidencias/cobertura-
 | `service.ArchivoServiceTest` | 11 | Unitaria | Carpeta, formatos, tamaño, consentimiento, permisos, CV, descarga, borrado y lectura |
 | `service.CandidatoServiceEstadosTest` | 5 | Unitaria | Transiciones de estado y derivar con responsable |
 | `service.CandidatoServicePostulacionTest` | 5 | Unitaria | Postulación, RUT duplicado y oferta publicada, despublicada o cerrada |
-| `service.AuthServiceTest` | 3 | Unitaria | Login válido, inválido y renovación |
-| `service.EvaluacionServiceTest` | 3 | Unitaria | Fecha, resultado e informe |
-| `service.UsuarioServiceTest` | 3 | Unitaria | BCrypt, usuarios repetidos y lista de evaluadores |
+| `service.AuthServiceTest` | 5 | Unitaria | Login, dominio corporativo y autenticación |
+| `service.ClienteResendTest` | 4 | Unitaria (servidor simulado) | Envío de correos y tratamiento de errores |
+| `service.EvaluacionServiceTest` | 4 | Unitaria | Fecha, resultado e informe |
+| `service.UsuarioServiceTest` | 5 | Unitaria | BCrypt, usuarios repetidos y lista de evaluadores |
+| `service.NotificacionServiceTest` | 4 | Unitaria | Registro y manejo de notificaciones |
+| `service.PanelJefaturaServiceTest` | 4 | Unitaria | Indicadores, filtros y casos atrasados |
+| `service.ReservaServiceTest` | 5 | Unitaria | Creación, consulta y reprogramación de reservas |
 | `util.RutUtilTest` | 3 | Unitaria | Validación y formato del RUT |
 | `entity.EstadoCandidatoTest` | 2 | Unitaria | Estados visibles para el postulante |
 | `AquaFilesApplicationTests` | 1 | Integración | La aplicación arranca con las migraciones |
 
 ### Cobertura del backend
 
-![Cobertura del backend](evidencias/cobertura-backend.png)
-
 | Paquete | Líneas cubiertas |
 | :--- | :---: |
 | `config` | 100,0 % |
 | `security` | 100,0 % |
-| `entity` | 98,0 % |
-| `dto` | 97,8 % |
+| `entity` | 98,6 % |
+| `dto` | 98,2 % |
 | `util` | 98,3 % |
-| `service` | 92,8 % |
-| `controller` | 92,8 % |
+| `service` | 94,2 % |
+| `controller` | 93,7 % |
 | `exception` | 97,1 % |
-| **Total** | **95,2 %** (1028/1080) |
+| **Total** | **95,95 %** (1349/1406) |
 
-Detalle: [`evidencias/cobertura-backend.txt`](evidencias/cobertura-backend.txt) · Salida completa: [`evidencias/pruebas-backend.txt`](evidencias/pruebas-backend.txt).
+Detalle: [`evidencias/cobertura-backend.txt`](evidencias/cobertura-backend.txt) · Resultado de ejecución: [`evidencias/pruebas-backend.txt`](evidencias/pruebas-backend.txt).
 
 ---
 
