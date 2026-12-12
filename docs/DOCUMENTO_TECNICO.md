@@ -16,6 +16,7 @@ Este documento describe cómo está construido AquaFiles: arquitectura, modelo d
 10. [Variables de entorno](#10-variables-de-entorno)
 11. [Ejecución local y despliegue](#11-ejecución-local-y-despliegue)
 12. [Decisiones de seguridad](#12-decisiones-de-seguridad)
+13. [Mantenimiento, respaldo y evolución de identidad](#13-mantenimiento-respaldo-y-evolución-de-identidad)
 
 ---
 
@@ -219,6 +220,8 @@ erDiagram
 
 ## 5. Autenticación JWT, sesión y permisos
 
+El inicio y la renovación de sesión requieren una cuenta activa con correo corporativo `@aquachile.cl`. Si la cuenta tiene un correo inválido, el login devuelve el mismo error genérico que unas credenciales incorrectas.
+
 1. `POST /auth/login` compara la clave con el hash **BCrypt** guardado y responde con un **JWT** firmado con `JWT_SECRETO` (HMAC). El token incluye el usuario (`sub`), el rol y el nombre, y vence a los `JWT_EXPIRACION_MINUTOS` (60 por defecto).
 2. El frontend guarda la sesión en `localStorage` (`src/services/sesion.js`) y envía `Authorization: Bearer <token>` en cada petición.
 3. `JwtFiltro` valida la firma y la fecha de vencimiento en cada petición. Si el token no es válido, la petición sigue **sin usuario** y Spring Security responde 401.
@@ -228,6 +231,8 @@ erDiagram
 **Doble protección.** En el frontend, `RutaProtegida` oculta las pantallas que no corresponden al rol. En el backend, cada ruta interna exige el rol correcto. Ocultar un botón no reemplaza la autorización: sin el rol adecuado, la API responde 403 aunque se llame directamente.
 
 Se usan solo dos roles internos, **ANALISTA** y **EVALUADOR**, como en el flujo del caso. El postulante no tiene cuenta: usa las rutas públicas.
+
+**Acceso corporativo simulado.** El selector de cuentas de prueba de `LoginPage` solo completa el nombre de usuario. La persona todavía debe escribir su contraseña y el backend autentica con el endpoint normal y emite el JWT. No existe conexión con Microsoft Entra ID ni se debe presentar esta demostración como inicio de sesión único real.
 
 ## 6. Flujo de estados
 
@@ -410,3 +415,13 @@ Si no se dispone de backend público, la demostración se hace en local y se jus
 | CV anonimizado antes de enviarlo a Groq | Ningún dato personal sale hacia el proveedor de IA |
 
 **Riesgo conocido.** El token se guarda en `localStorage`, que es accesible por JavaScript. Una vulnerabilidad XSS podría leerlo. React escapa el contenido por defecto y la app no usa `dangerouslySetInnerHTML`; para producción se recomienda una cookie `HttpOnly` con protección CSRF.
+
+## 13. Mantenimiento, respaldo y evolución de identidad
+
+**Dependencias y parches.** Revisar periódicamente las versiones y avisos de seguridad de las dependencias npm y Maven; priorizar versiones corregidas, revisar cambios incompatibles y ejecutar lint, pruebas y build antes del despliegue. Mantener el lockfile (`package-lock.json`) sincronizado y no actualizar librerías directamente en producción sin validar la aplicación.
+
+**Respaldo y recuperación.** La base MySQL y el directorio configurado por `ARCHIVOS_DIRECTORIO` son persistencias distintas: respaldar ambos, proteger los respaldos con control de acceso y cifrado, y probar restauraciones. Coordinar la recuperación de la base con sus archivos para no dejar registros de CV/informes sin su contenido correspondiente. Definir frecuencia y retención según las necesidades operacionales; actualmente la aplicación no programa ni administra estos respaldos.
+
+**Secretos.** No guardar `.env`, claves de Resend, credenciales MySQL ni `JWT_SECRETO` en Git o variables `VITE_*`. En despliegue, usar el almacén de secretos del proveedor, limitar quién puede leerlos y rotarlos si se sospecha exposición. Desactivar los usuarios ficticios con `CREAR_USUARIOS_PRUEBA=false` fuera de ambientes de demostración.
+
+**Ruta futura a Microsoft Entra ID.** La interfaz actual es solo una simulación sobre las credenciales locales y JWT de AquaFiles. Una integración real requiere registrar la aplicación en el tenant, implementar OpenID Connect/OAuth 2.0 (Authorization Code con PKCE), validar issuer, audience, firma y expiración del token de Entra en el backend, y mapear la identidad estable y sus roles a usuarios autorizados. También requiere definir la estrategia de sesión y cierre de sesión; no basta con cambiar el botón o confiar en datos enviados por el navegador. Hasta que esa integración sea implementada y probada, deben mantenerse el login actual y la autorización por rol del backend.

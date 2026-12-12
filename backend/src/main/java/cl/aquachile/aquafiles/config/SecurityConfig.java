@@ -52,21 +52,26 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/candidatos/*/archivos/anotaciones").hasRole("EVALUADOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/candidatos/consulta").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/portal/**").permitAll()
-                        // 3.2- Solo evaluador
+                        // 3.2- Reservas de Calendar: el analista consulta; solo el evaluador agenda y reprograma.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/reservas/**").hasAnyRole("ANALISTA", "EVALUADOR")
+                        .requestMatchers("/api/v1/reservas/**").hasRole("EVALUADOR")
+                        // 3.3- Solo evaluador
                         .requestMatchers(HttpMethod.PATCH, "/api/v1/candidatos/*/agendar", "/api/v1/candidatos/*/finalizar").hasRole("EVALUADOR")
                         .requestMatchers("/api/v1/evaluaciones/**").hasRole("EVALUADOR")
-                        // 3.3- Los dos roles internos
+                        // 3.4- Los dos roles internos
                         .requestMatchers(HttpMethod.GET, "/api/v1/archivos/*/descargar").hasAnyRole("ANALISTA", "EVALUADOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/candidatos/*/archivos").hasAnyRole("ANALISTA", "EVALUADOR")
-                        // 3.4- Solo analista
+                        // 3.5- Solo analista
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/archivos/*").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/candidatos/**").hasRole("ANALISTA")
+                        // La jefatura solo consulta indicadores (GET). Cualquier otra operación le responde 403.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/dashboard/**").hasAnyRole("ANALISTA", "JEFATURA")
                         .requestMatchers("/api/v1/dashboard/**").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/notificaciones/**").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/ofertas/**").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/usuarios/**").hasRole("ANALISTA")
                         .requestMatchers("/api/v1/ia/**").hasRole("ANALISTA")
-                        // 3.5- Cualquier otra cosa (ej. /api/v1/auth/renovar): al menos con sesión
+                        // 3.6- Cualquier otra cosa (ej. /api/v1/auth/renovar): al menos con sesión
                         .anyRequest().authenticated())
                 // 4. Nuestro filtro JWT corre antes que el filtro normal de usuario y clave.
                 .addFilterBefore(jwtFiltro, UsernamePasswordAuthenticationFilter.class);

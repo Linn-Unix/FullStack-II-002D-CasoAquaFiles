@@ -68,7 +68,11 @@ function FichaPsicologo({ candidato, actualizarCandidato }) {
       </label>
 
       {/* Con la fecha agendada, el evaluador puede crear la reunión en Google Calendar. */}
-      {candidato.fechaEntrevista && !finalizado && <AgendarGoogleCalendar key={candidato.fechaEntrevista} candidato={candidato} />}
+      {candidato.fechaEntrevista && !finalizado && <AgendarGoogleCalendar
+          key={`${candidato.id}-${candidato.fechaEntrevista}`}
+          candidato={candidato}
+          alCambiarFecha={(fecha) => actualizarCandidato(candidato.id, { fechaEntrevista: fecha, estado: ESTADOS.AGENDADO })}
+        />}
 
       {/* 3. Renderizado condicional según el avance del proceso. */}
       {!candidato.fechaEntrevista && (

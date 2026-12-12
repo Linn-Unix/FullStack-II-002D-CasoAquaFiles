@@ -33,6 +33,10 @@ server:
 
 # Configuración propia de AquaFiles
 app:
+  # Panel de jefatura: días máximos en una misma etapa antes de marcar un caso como atrasado.
+  jefatura:
+    plazo-dias: ${JEFATURA_PLAZO_DIAS:7}
+
   usuarios-prueba:
     crear: ${CREAR_USUARIOS_PRUEBA:true}
     clave: ${CLAVE_USUARIOS_PRUEBA:aqua123}
