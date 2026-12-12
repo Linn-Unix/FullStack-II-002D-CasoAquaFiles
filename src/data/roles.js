@@ -3,10 +3,12 @@ export const ROLES = {
   POSTULANTE: 'postulante',
   SUPERVISOR: 'supervisor',
   PSICOLOGO: 'psicologo',
+  JEFATURA: 'jefatura',
 }
 
 export const NOMBRES_ROL = {
   [ROLES.POSTULANTE]: 'Postulante',
   [ROLES.SUPERVISOR]: 'Analista de Reclutamiento',
   [ROLES.PSICOLOGO]: 'Profesional Evaluador',
+  [ROLES.JEFATURA]: 'Jefatura',
 }

@@ -286,6 +286,72 @@ h2 {
   width: 100%;
 }
 
+.demo-access {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 0 0 20px;
+  padding: 14px;
+  text-align: left;
+}
+
+.demo-access legend {
+  float: none;
+  font-size: .95rem;
+  font-weight: 700;
+  margin: 0;
+  width: auto;
+}
+
+.demo-access p {
+  color: #70838a;
+  font-size: .9rem;
+  margin: 6px 0 12px;
+}
+
+.demo-account-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tutorial-backdrop {
+  align-items: center;
+  background: #123e4acc;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 1060;
+}
+
+.tutorial-card {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px #123e4a55;
+  max-width: 560px;
+  padding: 28px;
+  width: 100%;
+}
+
+.tutorial-card h2 {
+  margin: 8px 0;
+}
+
+.tutorial-card > p:not(.tag) {
+  color: #63777e;
+  line-height: 1.6;
+}
+
+.tutorial-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+
 /* ---------- 9. Pantalla de selección de rol ---------- */
 .role-screen {
   align-items: center;
@@ -871,6 +937,7 @@ h2 {
 }
 
 .theme-dark .role-card,
+.theme-dark .tutorial-card,
 .theme-dark .panel,
 .theme-dark .metric,
 .theme-dark .flujo,
@@ -880,6 +947,11 @@ h2 {
   background: var(--dark-surface);
   border-color: var(--dark-line);
   color: var(--dark-text);
+}
+
+.theme-dark .tutorial-card > p:not(.tag),
+.theme-dark .demo-access p {
+  color: var(--dark-muted);
 }
 
 .theme-dark h1,
@@ -1156,6 +1228,22 @@ h2 {
   gap: 12px;
 }
 
+.navbar-brand-divider {
+  background: #ffffff66;
+  height: 24px;
+  width: 1px;
+}
+
+.navbar-brand-logo {
+  background: #fff;
+  border-radius: 4px;
+  display: block;
+  height: 32px;
+  object-fit: cover;
+  object-position: center;
+  width: 104px;
+}
+
 .navbar-aqua .nav-link {
   color: #ffffffcc;
 }
@@ -1406,4 +1494,45 @@ h2 {
 .theme-dark .ia-box {
   background: var(--dark-surface-alt);
   border-color: var(--dark-line);
+}
+
+/* ---------- Panel de jefatura: barras ---------- */
+.barra-fila {
+  align-items: center;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(90px, 140px) 1fr 36px;
+  margin-bottom: 10px;
+}
+
+.barra-etiqueta {
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barra-pista {
+  background: var(--soft);
+  border-radius: 999px;
+  height: 14px;
+  overflow: hidden;
+}
+
+.barra-relleno {
+  background: var(--deep);
+  border-radius: 999px;
+  height: 100%;
+}
+
+.barra-relleno.pendiente { background: #F9A825; }
+.barra-relleno.en-proceso { background: var(--aqua); }
+.barra-relleno.finalizada { background: #2E7D32; }
+
+.barra-valor {
+  text-align: right;
+}
+
+.theme-dark .barra-pista {
+  background: #ffffff1f;
 }
