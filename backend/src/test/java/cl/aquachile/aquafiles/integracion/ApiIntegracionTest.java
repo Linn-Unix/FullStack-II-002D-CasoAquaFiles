@@ -365,6 +365,39 @@ class ApiIntegracionTest {
     }
 
     @Test
+    void bitacoraRegistraCambioDeEstadoDerivacionYObservaciones() throws Exception {
+        String analista = token("analista");
+        String datos = """
+        {"nombre":"Ana Bitacora","rut":"17.345.678-6","correo":"ana@correo.cl","telefono":"+56 9 3333 4444",
+         "cargo":"Técnica Acuícola","familia":"Operaciones","ubicacion":"Puerto Montt","centroCosto":"Cultivo"}
+        """;
+        JsonNode creado = leer(conToken(post(API + "/candidatos").contentType(MediaType.APPLICATION_JSON)
+        .content(datos), analista).andExpect(status().isCreated()));
+        long id = creado.get("id").asLong();
+
+        conToken(patch(API + "/candidatos/" + id + "/aprobar"), analista)
+        .andExpect(status().isOk());
+        conToken(patch(API + "/candidatos/" + id + "/derivar").contentType(MediaType.APPLICATION_JSON)
+        .content("{\"responsable\":\"Luis Herrera\"}"), analista)
+        .andExpect(status().isOk());
+        conToken(put(API + "/candidatos/" + id).contentType(MediaType.APPLICATION_JSON)
+        .content("""
+                {"nombre":"Ana Bitacora","rut":"17.345.678-6","correo":"ana@correo.cl","telefono":"+56 9 3333 4444",
+                 "cargo":"Técnica Acuícola","familia":"Operaciones","ubicacion":"Puerto Montt","centroCosto":"Cultivo",
+                 "responsable":"Luis Herrera","observaciones":"Experiencia confirmada"}
+                """), analista).andExpect(status().isOk());
+
+        conToken(get(API + "/candidatos/" + id + "/bitacora"), analista)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(3)))
+        .andExpect(jsonPath("$[0].accion").value("OBSERVACION"))
+        .andExpect(jsonPath("$[0].comentario").value("Experiencia confirmada"))
+        .andExpect(jsonPath("$[0].usuarioResponsable").value("analista"))
+        .andExpect(jsonPath("$[1].accion").value("DERIVACION"))
+        .andExpect(jsonPath("$[2].accion").value("CAMBIO_ESTADO"));
+    }
+
+    @Test
     void elApoyoDeIaEsSoloDelAnalistaYAvisaSiNoEstaConfigurado() throws Exception {
         mvc.perform(post(API + "/ia/candidatos/1/analisis")).andExpect(status().isUnauthorized());
         conToken(post(API + "/ia/candidatos/1/analisis"), token("evaluador")).andExpect(status().isForbidden());

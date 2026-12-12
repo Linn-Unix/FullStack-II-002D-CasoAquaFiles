@@ -112,20 +112,30 @@ function App({ rolInicial = null }) {
   function actualizarCandidato(id, cambios) {
     const candidatoActual = candidatos.find((candidato) => candidato.id === id)
     const actualizado = candidatoActual ? { ...candidatoActual, ...cambios } : null
-    setCandidatos((actuales) =>
-      actuales.map((candidato) => (candidato.id === id ? actualizado : candidato)),
-    )
 
-    if (!leerSesion()?.token || !apiDisponible || !actualizado) return
+    if (!actualizado) return Promise.resolve(false)
+    if (!leerSesion()?.token || !apiDisponible) {
+      setCandidatos((actuales) =>
+        actuales.map((candidato) => (candidato.id === id ? actualizado : candidato)),
+      )
+      return Promise.resolve(true)
+    }
 
     const operacion = cambios.estado
       ? cambiarEstado(id, cambios.estado, cambios)
       : actualizarCandidatoApi(actualizado)
-    operacion
-      .then((respuesta) => setCandidatos((actuales) =>
-        actuales.map((candidato) => (candidato.id === id ? { ...candidato, ...respuesta } : candidato)),
-      ))
-      .catch((error) => setErrorApi(error.message))
+    return operacion
+      .then((respuesta) => {
+        setCandidatos((actuales) =>
+          actuales.map((candidato) => (candidato.id === id ? { ...candidato, ...respuesta } : candidato)),
+        )
+        setErrorApi('')
+        return true
+      })
+      .catch((error) => {
+        setErrorApi(error.message)
+        return false
+      })
   }
 
   async function actualizarEvaluacion(id, cambios, archivo) {

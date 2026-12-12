@@ -4,6 +4,7 @@ import Encabezado from '../components/Encabezado'
 import FichaSupervisor from '../components/FichaSupervisor'
 import FormularioPostulacion from '../components/FormularioPostulacion'
 import IndicadorCard from '../components/IndicadorCard'
+import KanbanBoard from '../components/KanbanBoard'
 import SolicitudesPanel from '../components/SolicitudesPanel'
 import { ESTADOS } from '../data/candidatos'
 import { contarPorEstado, filtrarCandidatos } from '../utils/candidatos'
@@ -18,6 +19,7 @@ function SupervisorPage({ candidatos, evaluadores, actualizarCandidato, alCrearS
   const [idSeleccionado, setIdSeleccionado] = useState(null)
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [mensaje, setMensaje] = useState('')
+  const [vista, setVista] = useState('gestion')
 
   function registrarSolicitud(candidato) {
     alCrearSolicitud(candidato)
@@ -75,6 +77,31 @@ function SupervisorPage({ candidatos, evaluadores, actualizarCandidato, alCrearS
         </div>
       )}
 
+      <div className="nav nav-tabs mb-4" role="tablist" aria-label="Vista de reclutamiento">
+        <button
+          className={`nav-link ${vista === 'gestion' ? 'active' : ''}`}
+          type="button"
+          role="tab"
+          aria-selected={vista === 'gestion'}
+          onClick={() => setVista('gestion')}
+        >
+          Gestión
+        </button>
+        <button
+          className={`nav-link ${vista === 'kanban' ? 'active' : ''}`}
+          type="button"
+          role="tab"
+          aria-selected={vista === 'kanban'}
+          onClick={() => setVista('kanban')}
+        >
+          Kanban
+        </button>
+      </div>
+
+      {vista === 'kanban' ? (
+        <KanbanBoard candidatos={candidatos} evaluadores={evaluadores} alCambiarEstado={actualizarCandidato} />
+      ) : (
+      <>
       <div className="d-flex justify-content-end mb-4">
         <button className="btn btn-aqua" type="button" onClick={() => setMostrarFormulario((actual) => !actual)}>
           <i className="bi bi-plus-lg" /> {mostrarFormulario ? 'Cerrar formulario' : 'Nueva solicitud'}
@@ -137,6 +164,8 @@ function SupervisorPage({ candidatos, evaluadores, actualizarCandidato, alCrearS
           <FichaSupervisor key={seleccionado?.id} candidato={seleccionado} evaluadores={evaluadores} actualizarCandidato={actualizarCandidato} />
         </div>
       </div>
+      </>
+      )}
     </main>
   )
 }

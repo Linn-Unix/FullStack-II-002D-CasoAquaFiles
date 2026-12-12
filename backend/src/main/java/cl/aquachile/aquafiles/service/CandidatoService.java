@@ -1,20 +1,27 @@
 package cl.aquachile.aquafiles.service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import cl.aquachile.aquafiles.dto.BitacoraResponse;
 import cl.aquachile.aquafiles.dto.CandidatoRequest;
 import cl.aquachile.aquafiles.dto.CandidatoResponse;
 import cl.aquachile.aquafiles.dto.PostulacionRequest;
 import cl.aquachile.aquafiles.dto.PostulacionResponse;
 import cl.aquachile.aquafiles.entity.Candidato;
+import cl.aquachile.aquafiles.entity.Bitacora;
 import cl.aquachile.aquafiles.entity.EstadoCandidato;
 import cl.aquachile.aquafiles.entity.Evaluacion;
 import cl.aquachile.aquafiles.entity.Oferta;
 import cl.aquachile.aquafiles.entity.Usuario;
+import cl.aquachile.aquafiles.repository.BitacoraRepository;
 import cl.aquachile.aquafiles.repository.EvaluacionRepository;
 import cl.aquachile.aquafiles.exception.DatoInvalidoException;
 import cl.aquachile.aquafiles.exception.RecursoNoEncontradoException;
@@ -30,17 +37,20 @@ public class CandidatoService {
     private final CandidatoRepository candidatoRepository;
     private final EvaluacionRepository evaluacionRepository;
     private final OfertaRepository ofertaRepository;
+    private final BitacoraRepository bitacoraRepository;
     private final UsuarioService usuarioService;
     private final NotificacionService notificacionService;
 
     public CandidatoService(CandidatoRepository candidatoRepository,
                             EvaluacionRepository evaluacionRepository,
                             OfertaRepository ofertaRepository,
+                            BitacoraRepository bitacoraRepository,
                             UsuarioService usuarioService,
                             NotificacionService notificacionService) {
         this.candidatoRepository = candidatoRepository;
         this.evaluacionRepository = evaluacionRepository;
         this.ofertaRepository = ofertaRepository;
+        this.bitacoraRepository = bitacoraRepository;
         this.usuarioService = usuarioService;
         this.notificacionService = notificacionService;
     }
@@ -119,12 +129,22 @@ public class CandidatoService {
             throw new ReglaNegocioException("Ya existe otro candidato con el RUT " + rut + ".");
         }
 
+        String observacionesAnteriores = candidato.getObservaciones();
         copiarDatos(datos, candidato, rut);
+        if (!Objects.equals(observacionesAnteriores, candidato.getObservaciones())) {
+            registrarBitacora(candidato, "OBSERVACION", candidato.getEstado(), candidato.getEstado(),
+                    candidato.getObservaciones());
+        }
         return CandidatoResponse.desde(candidato);
     }
 
     @Transactional
     public CandidatoResponse cambiarEstado(Long id, EstadoCandidato nuevoEstado) {
+        return CandidatoResponse.desde(cambiarEstadoEntidad(id, nuevoEstado, "CAMBIO_ESTADO", null));
+    }
+
+    private Candidato cambiarEstadoEntidad(Long id, EstadoCandidato nuevoEstado,
+                                            String accion, String comentario) {
         Candidato candidato = buscarEntidad(id);
         EstadoCandidato estadoActual = candidato.getEstado();
 
@@ -143,7 +163,8 @@ public class CandidatoService {
         } else if (nuevoEstado == EstadoCandidato.FINALIZADO) {
             candidato.setFechaFinalizacion(LocalDate.now());
         }
-        return CandidatoResponse.desde(candidato);
+        registrarBitacora(candidato, accion, estadoActual, nuevoEstado, comentario);
+        return candidato;
     }
 
     // Derivar exige indicar el profesional responsable.
@@ -154,11 +175,42 @@ public class CandidatoService {
         }
         Usuario evaluador = usuarioService.buscarEvaluadorPorNombre(responsable.trim())
                 .orElseThrow(() -> new DatoInvalidoException("Selecciona un evaluador activo."));
-        cambiarEstado(id, EstadoCandidato.DERIVADO);
-        Candidato candidato = buscarEntidad(id);
+        Candidato candidato = cambiarEstadoEntidad(
+                id, EstadoCandidato.DERIVADO, "DERIVACION", "Responsable: " + responsable.trim());
         candidato.setResponsable(responsable.trim());
         notificacionService.notificarAsignacion(candidato, evaluador);
         return CandidatoResponse.desde(candidato);
+    }
+
+    public List<BitacoraResponse> listarBitacora(Long id) {
+        buscarEntidad(id);
+        return bitacoraRepository.findByCandidatoIdOrderByFechaDescIdDesc(id)
+                .stream()
+                .map(BitacoraResponse::desde)
+                .toList();
+    }
+
+    private void registrarBitacora(Candidato candidato, String accion,
+                                   EstadoCandidato anterior, EstadoCandidato nuevo,
+                                   String comentario) {
+        Bitacora registro = new Bitacora();
+        registro.setCandidato(candidato);
+        registro.setAccion(accion);
+        registro.setEstadoAnterior(anterior);
+        registro.setEstadoNuevo(nuevo);
+        registro.setUsuarioResponsable(usuarioActual());
+        registro.setComentario(comentario);
+        registro.setFecha(LocalDateTime.now());
+        bitacoraRepository.save(registro);
+    }
+
+    private String usuarioActual() {
+        Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
+        if (autenticacion == null || !autenticacion.isAuthenticated()
+                || "anonymousUser".equals(autenticacion.getPrincipal())) {
+            return "sistema";
+        }
+        return autenticacion.getName();
     }
 
     public Candidato buscarEntidad(Long id) {

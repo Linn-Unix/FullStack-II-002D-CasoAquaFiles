@@ -41,6 +41,7 @@ function prepararSesionApi(rol = ROLES.SUPERVISOR) {
 describe('Navegación con React Router', () => {
   it('el inicio muestra el acceso del postulante y del personal', () => {
     renderizarApp('/')
+    expect(screen.getByText('AquaFiles · Gestión Laboral')).toBeInTheDocument()
     expect(within(screen.getByRole('main')).getByRole('img', { name: 'Logo de AquaChile' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /postulante/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /personal aquachile/i })).toBeInTheDocument()
@@ -148,6 +149,26 @@ describe('Navegación con React Router', () => {
     const menu = screen.getByRole('navigation')
     await usuario.click(within(menu).getByRole('link', { name: 'Dashboard' }))
     expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+  })
+
+  it('muestra el tablero Kanban y mueve una postulación al aprobarla', async () => {
+    const usuario = userEvent.setup()
+    renderizarApp('/supervisor', ROLES.SUPERVISOR)
+
+    await usuario.click(screen.getByRole('tab', { name: 'Kanban' }))
+    await usuario.click(screen.getByRole('button', { name: 'Aprobar' }))
+
+    expect(await within(screen.getByRole('region', { name: 'Columna En proceso' }))
+      .findByText('Camila Rojas')).toBeInTheDocument()
+  })
+
+  it('abre la pestaña de bitácora en la ficha del candidato', async () => {
+    const usuario = userEvent.setup()
+    renderizarApp('/supervisor', ROLES.SUPERVISOR)
+
+    await usuario.click(screen.getByRole('tab', { name: 'Bitácora' }))
+
+    expect(screen.getByText(/inicia sesión con una cuenta interna/i)).toBeInTheDocument()
   })
 
   it('muestra la página 404 en una ruta que no existe', () => {

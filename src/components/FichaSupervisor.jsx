@@ -3,6 +3,7 @@ import { CENTROS_COSTO, ESTADOS, EVALUADORES, UBICACIONES } from '../data/candid
 import { obtenerIniciales } from '../utils/candidatos'
 import ApoyoIa from './ApoyoIa'
 import ArchivosCandidato from './ArchivosCandidato'
+import BitacoraCandidato from './BitacoraCandidato'
 import EstadoBadge from './EstadoBadge'
 
 // Ficha del candidato seleccionado en el panel del supervisor.
@@ -19,6 +20,7 @@ function FichaSupervisor({ candidato, evaluadores = EVALUADORES, actualizarCandi
 
   // 2.1- Profesional responsable que se asigna al derivar.
   const [responsable, setResponsable] = useState('')
+  const [pestana, setPestana] = useState('ficha')
 
   // 3. Si no hay candidato seleccionado, mostramos un mensaje.
   if (!candidato) {
@@ -57,9 +59,9 @@ function FichaSupervisor({ candidato, evaluadores = EVALUADORES, actualizarCandi
   }
 
   // 8. Guardamos las observaciones técnicas. El psicólogo las verá en el dossier.
-  function guardarObservaciones() {
-    actualizarCandidato(candidato.id, { observaciones: observaciones.trim() })
-    setObservacionGuardada(true)
+  async function guardarObservaciones() {
+    const guardada = await actualizarCandidato(candidato.id, { observaciones: observaciones.trim() })
+    setObservacionGuardada(guardada)
   }
 
   return (
@@ -71,6 +73,35 @@ function FichaSupervisor({ candidato, evaluadores = EVALUADORES, actualizarCandi
       <EstadoBadge estado={candidato.estado} />
       <hr />
 
+      <div className="nav nav-tabs mb-3" role="tablist" aria-label="Ficha del candidato">
+        <button
+          className={`nav-link ${pestana === 'ficha' ? 'active' : ''}`}
+          id="tab-ficha"
+          type="button"
+          role="tab"
+          aria-selected={pestana === 'ficha'}
+          onClick={() => setPestana('ficha')}
+        >
+          Ficha
+        </button>
+        <button
+          className={`nav-link ${pestana === 'bitacora' ? 'active' : ''}`}
+          id="tab-bitacora"
+          type="button"
+          role="tab"
+          aria-selected={pestana === 'bitacora'}
+          onClick={() => setPestana('bitacora')}
+        >
+          Bitácora
+        </button>
+      </div>
+
+      {pestana === 'bitacora' ? (
+        <section role="tabpanel" aria-labelledby="tab-bitacora">
+          <BitacoraCandidato candidatoId={candidato.id} />
+        </section>
+      ) : (
+      <>
       {/* 9. Renderizado condicional: datos en modo lectura (2 columnas) o formulario de edición. */}
       {editando ? (
         <div className="edit-box">
@@ -189,6 +220,8 @@ function FichaSupervisor({ candidato, evaluadores = EVALUADORES, actualizarCandi
       <small className="restriction">
         <i className="bi bi-info-circle" /> No puedes editar el informe psicolaboral privado.
       </small>
+      </>
+      )}
     </div>
   )
 }

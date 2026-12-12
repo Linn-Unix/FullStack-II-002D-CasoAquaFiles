@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import cl.aquachile.aquafiles.dto.CandidatoRequest;
 import cl.aquachile.aquafiles.dto.CandidatoResponse;
+import cl.aquachile.aquafiles.dto.BitacoraResponse;
 import cl.aquachile.aquafiles.dto.DerivacionRequest;
 import cl.aquachile.aquafiles.dto.PostulacionResponse;
 import cl.aquachile.aquafiles.entity.EstadoCandidato;
@@ -49,6 +50,11 @@ public class CandidatoController {
     @GetMapping("/{id}")
     public CandidatoResponse obtener(@PathVariable Long id) {
         return candidatoService.obtener(id);
+    }
+
+    @GetMapping("/{id}/bitacora")
+    public List<BitacoraResponse> bitacora(@PathVariable Long id) {
+        return candidatoService.listarBitacora(id);
     }
 
     @PutMapping("/{id}")
