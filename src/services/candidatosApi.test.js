@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   consultarPostulacion,
+  listarBitacora,
   listarCandidatos,
 } from './candidatosApi'
 import { candidatosApi, simularApi } from '../test/simularApi'
@@ -40,5 +41,18 @@ describe('candidatosApi', () => {
       estado: 'En revisión técnica',
       estadoApi: 'REVISION',
     })
+  })
+
+  it('consulta la bitácora del candidato', async () => {
+    const fetchFalso = simularApi({
+      'GET /candidatos/7/bitacora': {
+        cuerpo: [{ id: 1, accion: 'CAMBIO_ESTADO' }],
+      },
+    })
+
+    await expect(listarBitacora(7)).resolves.toEqual([
+      { id: 1, accion: 'CAMBIO_ESTADO' },
+    ])
+    expect(fetchFalso.mock.calls[0][0]).toContain('/candidatos/7/bitacora')
   })
 })

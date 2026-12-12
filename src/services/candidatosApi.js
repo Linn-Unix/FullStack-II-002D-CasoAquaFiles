@@ -105,3 +105,9 @@ export async function cambiarEstado(candidatoId, estado, cambios = {}) {
   if (!datos?.id) throw new Error('La API devolvió un candidato inválido.')
   return adaptarCandidato(datos)
 }
+
+export async function listarBitacora(candidatoId) {
+  const datos = await pedir(`/candidatos/${candidatoId}/bitacora`)
+  if (!Array.isArray(datos)) throw new Error('La API devolvió una bitácora inválida.')
+  return datos
+}
