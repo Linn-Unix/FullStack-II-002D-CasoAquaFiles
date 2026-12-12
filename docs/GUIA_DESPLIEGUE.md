@@ -22,7 +22,7 @@
 jdbc:mysql://HOST:PORT/defaultdb?sslMode=REQUIRED&serverTimezone=America/Santiago
 ```
 
-No hay que crear tablas: Flyway aplica las migraciones `V1` a `V6` cuando el backend arranca por primera vez.
+No hay que crear tablas: Flyway aplica las migraciones disponibles (actualmente hasta `V12`) cuando el backend arranca por primera vez.
 
 ## 2. Backend en Render
 

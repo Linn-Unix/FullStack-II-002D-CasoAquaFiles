@@ -59,9 +59,20 @@ public class Oferta {
     @Column(nullable = false)
     private boolean publicada;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private EstadoOferta estado = EstadoOferta.BORRADOR;
+
     // Se completa la primera vez que la oferta se publica.
     @Column(name = "fecha_publicacion")
     private LocalDate fechaPublicacion;
+
+    @Column(name = "fecha_cierre")
+    private LocalDate fechaCierre;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "motivo_cierre", length = 40)
+    private MotivoCierreOferta motivoCierre;
 
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
@@ -94,8 +105,24 @@ public class Oferta {
     public Integer getSueldoMaximo() { return sueldoMaximo; }
     public void setSueldoMaximo(Integer sueldoMaximo) { this.sueldoMaximo = sueldoMaximo; }
     public boolean isPublicada() { return publicada; }
-    public void setPublicada(boolean publicada) { this.publicada = publicada; }
+    public void setPublicada(boolean publicada) {
+        this.publicada = publicada;
+        if (publicada) {
+            this.estado = EstadoOferta.PUBLICADA;
+        } else if (this.estado == EstadoOferta.PUBLICADA) {
+            this.estado = EstadoOferta.BORRADOR;
+        }
+    }
+    public EstadoOferta getEstado() { return estado; }
+    public void setEstado(EstadoOferta estado) {
+        this.estado = estado;
+        this.publicada = estado == EstadoOferta.PUBLICADA;
+    }
     public LocalDate getFechaPublicacion() { return fechaPublicacion; }
     public void setFechaPublicacion(LocalDate fechaPublicacion) { this.fechaPublicacion = fechaPublicacion; }
+    public LocalDate getFechaCierre() { return fechaCierre; }
+    public void setFechaCierre(LocalDate fechaCierre) { this.fechaCierre = fechaCierre; }
+    public MotivoCierreOferta getMotivoCierre() { return motivoCierre; }
+    public void setMotivoCierre(MotivoCierreOferta motivoCierre) { this.motivoCierre = motivoCierre; }
     public LocalDateTime getFechaCreacion() { return fechaCreacion; }
 }
