@@ -12,3 +12,5 @@ app:
     secreto: clave-solo-para-pruebas-de-aquafiles-con-32-caracteres
   archivos:
     directorio: target/uploads-test
+  ia:
+    clave: ""
