@@ -203,8 +203,8 @@ Estado: ✅ implementado y con pruebas · ⚠️ implementado parcialmente.
 | RNF-11 | Calidad | Cobertura de líneas ≥ 85 % en frontend y backend, por separado; el build falla si baja | `npm run coverage` y `mvn verify` (JaCoCo) |
 | RNF-12 | Mantenibilidad | Backend en capas `controller → service → repository`; esquema versionado con Flyway; cambios por ramas y pull requests revisados | Repositorio y documento técnico |
 | RNF-13 | Portabilidad | Ejecución local reproducible y despliegue con Docker (Render), MySQL administrado (Aiven) y Vercel | [Guía de despliegue](GUIA_DESPLIEGUE.md) |
-| RNF-15 | Persistencia | Los CV, informes y anotaciones no se pierden en un despliegue sin disco persistente; el archivo y su registro se guardan en la misma transacción | Prueba de integración en modo `base-datos` y prueba manual con reinicio del backend |
 | RNF-14 | Trazabilidad | Fechas de solicitud, derivación y cierre, responsable y bitácora por candidato | Bitácora y panel de jefatura |
+| RNF-15 | Persistencia | Los CV, informes y anotaciones no se pierden en un despliegue sin disco persistente; el archivo y su registro se guardan en la misma transacción | Prueba de integración en modo `base-datos` y prueba manual con reinicio del backend |
 
 ---
 
