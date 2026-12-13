@@ -270,8 +270,15 @@ public class ArchivoService {
         return nombre.substring(nombre.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
     }
 
-    private String nombreSeguro(String nombre) {
-        return Path.of(nombre == null ? "archivo" : nombre).getFileName().toString();
+    // Deja solo el nombre del archivo, sin carpetas ("C:\\x\\cv.pdf" o "../cv.pdf" → "cv.pdf").
+    // Se hace con texto y no con Path.of(): en un servidor sin UTF-8, Path.of() falla con tildes o ñ.
+    // Este nombre solo se guarda para mostrarlo; en el disco el archivo se guarda con un UUID.
+    static String nombreSeguro(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            return "archivo";
+        }
+        String soloNombre = nombre.substring(Math.max(nombre.lastIndexOf('/'), nombre.lastIndexOf('\\')) + 1).trim();
+        return soloNombre.isEmpty() ? "archivo" : soloNombre;
     }
 
     private String tipoContenido(String tipo) {

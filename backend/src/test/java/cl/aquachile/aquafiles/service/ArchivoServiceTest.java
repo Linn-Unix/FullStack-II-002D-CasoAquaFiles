@@ -97,6 +97,26 @@ class ArchivoServiceTest {
     }
 
     @Test
+    void aceptaNombresConTildesYEnie() throws Exception {
+        when(candidatoService.buscarEntidad(7L)).thenReturn(candidato());
+        when(archivoRepository.save(org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        ArchivoResponse respuesta = archivoService.guardarCv(7L, new MockMultipartFile(
+                "archivo", "cv_matías_núñez.pdf", "application/pdf", "contenido".getBytes()));
+
+        assertEquals("cv_matías_núñez.pdf", respuesta.nombreOriginal());
+    }
+
+    @Test
+    void elNombreOriginalNoConservaCarpetas() {
+        assertEquals("cv.pdf", ArchivoService.nombreSeguro("C:\\Users\\ana\\cv.pdf"));
+        assertEquals("cv.pdf", ArchivoService.nombreSeguro("../../cv.pdf"));
+        assertEquals("archivo", ArchivoService.nombreSeguro(null));
+        assertEquals("archivo", ArchivoService.nombreSeguro("carpeta/"));
+    }
+
+    @Test
     void rechazaExtensionesNoPermitidas() {
         MockMultipartFile archivo = new MockMultipartFile(
                 "archivo", "curriculum.exe", "application/octet-stream", "contenido".getBytes());
