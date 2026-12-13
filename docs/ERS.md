@@ -123,6 +123,7 @@ Estado: ✅ implementado y con pruebas · ⚠️ implementado parcialmente.
 | RF-09 | Aceptar un solo CV por postulación desde el portal público | Sistema | Alta | Un segundo CV responde 409 | ✅ |
 | RF-10 | Descargar archivos de la carpeta solo con sesión de analista o evaluador | Analista, evaluador | Alta | Sin token 401; la jefatura y el público no acceden | ✅ |
 | RF-11 | Consultar el estado general de la postulación con el RUT | Postulante | Media | Muestra el estado simplificado y la fecha de entrevista, sin datos internos | ✅ |
+| RF-12a | Conservar los archivos de la carpeta aunque el servidor se reinicie o se vuelva a desplegar | Sistema | Alta | Con `ARCHIVOS_ALMACENAMIENTO=base-datos` (activo en Render) el archivo se guarda en MySQL y se descarga igual después de un reinicio | ✅ |
 | RF-12 | Guardar anotaciones o transcripción de la entrevista (PDF, DOCX o TXT) en la misma carpeta, con autorización del candidato | Evaluador asignado | Media | Sin autorización marcada la API responde 400; la autorización queda registrada | ✅ |
 
 ### 3.3 Gestión interna y evaluación
@@ -202,6 +203,7 @@ Estado: ✅ implementado y con pruebas · ⚠️ implementado parcialmente.
 | RNF-11 | Calidad | Cobertura de líneas ≥ 85 % en frontend y backend, por separado; el build falla si baja | `npm run coverage` y `mvn verify` (JaCoCo) |
 | RNF-12 | Mantenibilidad | Backend en capas `controller → service → repository`; esquema versionado con Flyway; cambios por ramas y pull requests revisados | Repositorio y documento técnico |
 | RNF-13 | Portabilidad | Ejecución local reproducible y despliegue con Docker (Render), MySQL administrado (Aiven) y Vercel | [Guía de despliegue](GUIA_DESPLIEGUE.md) |
+| RNF-15 | Persistencia | Los CV, informes y anotaciones no se pierden en un despliegue sin disco persistente; el archivo y su registro se guardan en la misma transacción | Prueba de integración en modo `base-datos` y prueba manual con reinicio del backend |
 | RNF-14 | Trazabilidad | Fechas de solicitud, derivación y cierre, responsable y bitácora por candidato | Bitácora y panel de jefatura |
 
 ---
@@ -241,7 +243,7 @@ Estado: ✅ implementado y con pruebas · ⚠️ implementado parcialmente.
 | 1 · Interfaz y experiencia de usuario | RNF-08, RNF-09, RNF-10, RF-36 |
 | 2 · Validación de formularios | RF-01, RF-06, RF-08, RF-18, RF-20, RNF-09 |
 | 3 · Portal público y gestión de ofertas | RF-01 a RF-05 |
-| 4 · Postulación y creación automática de carpeta | RF-06 a RF-12 |
+| 4 · Postulación y creación automática de carpeta | RF-06 a RF-12a, RNF-15 |
 | 5 · Correos y notificaciones con Resend | RF-24 a RF-26, RF-34 |
 | 6 · Reserva con Google Calendar y Meet | RF-20 a RF-23 |
 | 7 · Flujo interno y tablero Kanban | RF-13 a RF-19 |
@@ -262,5 +264,5 @@ Estado: ✅ implementado y con pruebas · ⚠️ implementado parcialmente.
 - **No** hay conexión real con Microsoft Entra ID ni con sistemas internos de AquaChile (Forms, Planner, SharePoint u otros).
 - **No** se implementan microservicios: el backend es un monolito por decisión de alcance.
 - El rechazo de una postulación todavía **no** envía correo (RF-25).
-- En el plan gratuito de Render no hay disco persistente: en producción los archivos deben ir a un volumen persistente o a un almacenamiento como S3.
+- En el despliegue, los archivos se guardan en MySQL (`ARCHIVOS_ALMACENAMIENTO=base-datos`) porque el plan gratuito de Render no tiene disco persistente. Para grandes volúmenes en producción conviene un almacenamiento de objetos privado (S3 o Azure Blob), que se agrega como otra implementación de `AlmacenamientoArchivos`.
 - Resend, Google y Groq dependen de cuentas de demostración y de sus límites de uso gratuitos.
