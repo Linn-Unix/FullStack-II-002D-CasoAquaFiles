@@ -618,6 +618,15 @@ h2 {
 
 .private-file div {
   flex: 1;
+  min-width: 0;
+}
+
+.private-file strong {
+  overflow-wrap: anywhere;
+}
+
+.private-file > button {
+  flex-shrink: 0;
 }
 
 .private-file strong,
