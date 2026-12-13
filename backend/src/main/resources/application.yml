@@ -52,6 +52,9 @@ app:
     origenes: ${CORS_ORIGENES:http://localhost:5173}
 
   archivos:
+    # "disco": carpetas reales en ARCHIVOS_DIRECTORIO (desarrollo local).
+    # "base-datos": el contenido se guarda en MySQL; usar en servidores sin disco persistente (Render gratis).
+    almacenamiento: ${ARCHIVOS_ALMACENAMIENTO:disco}
     directorio: ${ARCHIVOS_DIRECTORIO:uploads}
   resend:
     url: ${RESEND_API_URL:https://api.resend.com/emails}

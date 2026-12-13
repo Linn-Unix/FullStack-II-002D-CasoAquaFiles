@@ -29,6 +29,9 @@ services:
         sync: false
       - key: GROQ_MODELO
         value: qwen/qwen3.8-27b
+      # Render gratis no tiene disco persistente: los CV, informes y anotaciones se guardan en MySQL (Aiven).
+      - key: ARCHIVOS_ALMACENAMIENTO
+        value: base-datos
       # Usuarios y ofertas ficticias para la demostración
       - key: CREAR_USUARIOS_PRUEBA
         value: "true"
