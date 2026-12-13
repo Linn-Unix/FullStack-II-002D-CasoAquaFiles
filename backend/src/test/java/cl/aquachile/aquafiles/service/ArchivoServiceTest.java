@@ -22,6 +22,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import cl.aquachile.aquafiles.almacenamiento.AlmacenamientoDisco;
 import cl.aquachile.aquafiles.dto.ArchivoResponse;
 import cl.aquachile.aquafiles.entity.Archivo;
 import cl.aquachile.aquafiles.entity.Candidato;
@@ -53,7 +54,7 @@ class ArchivoServiceTest {
     void setUp() throws Exception {
         directorio = Files.createTempDirectory("aquafiles-test-");
         archivoService = new ArchivoService(
-                archivoRepository, candidatoService, usuarioService, directorio.toString());
+                archivoRepository, candidatoService, usuarioService, new AlmacenamientoDisco(directorio.toString()));
     }
 
     @AfterEach
@@ -94,6 +95,26 @@ class ArchivoServiceTest {
             }
         }
         verify(archivoRepository).save(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void aceptaNombresConTildesYEnie() throws Exception {
+        when(candidatoService.buscarEntidad(7L)).thenReturn(candidato());
+        when(archivoRepository.save(org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        ArchivoResponse respuesta = archivoService.guardarCv(7L, new MockMultipartFile(
+                "archivo", "cv_matías_núñez.pdf", "application/pdf", "contenido".getBytes()));
+
+        assertEquals("cv_matías_núñez.pdf", respuesta.nombreOriginal());
+    }
+
+    @Test
+    void elNombreOriginalNoConservaCarpetas() {
+        assertEquals("cv.pdf", ArchivoService.nombreSeguro("C:\\Users\\ana\\cv.pdf"));
+        assertEquals("cv.pdf", ArchivoService.nombreSeguro("../../cv.pdf"));
+        assertEquals("archivo", ArchivoService.nombreSeguro(null));
+        assertEquals("archivo", ArchivoService.nombreSeguro("carpeta/"));
     }
 
     @Test

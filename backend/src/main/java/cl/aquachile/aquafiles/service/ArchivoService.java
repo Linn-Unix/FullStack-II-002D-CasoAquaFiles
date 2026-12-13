@@ -1,10 +1,6 @@
 package cl.aquachile.aquafiles.service;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.text.Normalizer;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -16,9 +12,8 @@ import java.util.UUID;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
+import org.springframework.core.io.ByteArrayResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
@@ -28,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import cl.aquachile.aquafiles.almacenamiento.AlmacenamientoArchivos;
 import cl.aquachile.aquafiles.dto.ArchivoResponse;
 import cl.aquachile.aquafiles.entity.Archivo;
 import cl.aquachile.aquafiles.entity.Candidato;
@@ -50,16 +46,18 @@ public class ArchivoService {
     private final ArchivoRepository archivoRepository;
     private final CandidatoService candidatoService;
     private final UsuarioService usuarioService;
-    private final Path directorio;
+    // Disco local o base de datos, según ARCHIVOS_ALMACENAMIENTO (ver paquete "almacenamiento").
+    private final AlmacenamientoArchivos almacenamiento;
 
     public ArchivoService(ArchivoRepository archivoRepository,
                           CandidatoService candidatoService,
                           UsuarioService usuarioService,
-                          @Value("${app.archivos.directorio}") String directorio) {
+                          AlmacenamientoArchivos almacenamiento) {
         this.archivoRepository = archivoRepository;
         this.candidatoService = candidatoService;
         this.usuarioService = usuarioService;
-        this.directorio = Path.of(directorio).toAbsolutePath().normalize();
+        this.almacenamiento = almacenamiento;
+        LOGGER.info("Archivos de postulantes guardados en: {}", almacenamiento.descripcion());
     }
 
     @Transactional
@@ -95,16 +93,14 @@ public class ArchivoService {
         // Cada postulante tiene su propia carpeta: "nombre-del-postulante-ID".
         // Dentro, el archivo se guarda con un nombre aleatorio para que nunca se repita.
         String nombreAlmacenado = carpetaDe(candidato) + "/" + UUID.randomUUID() + "." + extension;
-        Path destino = resolver(nombreAlmacenado);
 
+        byte[] contenido;
         try {
-            Files.createDirectories(destino.getParent());
-            try (InputStream contenido = archivo.getInputStream()) {
-                Files.copy(contenido, destino, StandardCopyOption.REPLACE_EXISTING);
-            }
+            contenido = archivo.getBytes();
         } catch (IOException error) {
-            throw new AlmacenamientoException("No se pudo guardar el archivo.", error);
+            throw new AlmacenamientoException("No se pudo leer el archivo recibido.", error);
         }
+        almacenamiento.guardar(nombreAlmacenado, contenido);
 
         Archivo entidad = new Archivo();
         entidad.setCandidato(candidato);
@@ -120,7 +116,7 @@ public class ArchivoService {
         try {
             return archivoRepository.save(entidad);
         } catch (RuntimeException error) {
-            borrarFisico(destino);
+            borrarContenido(nombreAlmacenado);
             throw error;
         }
     }
@@ -138,16 +134,8 @@ public class ArchivoService {
         if (archivo.getCategoria() == CategoriaArchivo.ANOTACIONES) {
             validarPermisoDescarga(archivo);
         }
-        Path ruta = resolver(archivo.getNombreAlmacenado());
-        try {
-            Resource recurso = new UrlResource(ruta.toUri());
-            if (!recurso.exists() || !recurso.isReadable()) {
-                throw new RecursoNoEncontradoException("El archivo solicitado no está disponible.");
-            }
-            return new ArchivoDescarga(recurso, archivo.getNombreOriginal(), archivo.getTipoContenido());
-        } catch (IOException error) {
-            throw new AlmacenamientoException("No se pudo leer el archivo.", error);
-        }
+        Resource recurso = new ByteArrayResource(almacenamiento.leer(archivo.getNombreAlmacenado()));
+        return new ArchivoDescarga(recurso, archivo.getNombreOriginal(), archivo.getTipoContenido());
     }
 
     // Texto del CV en PDF (para el apoyo de IA). Si no hay CV o no es PDF, devuelve "".
@@ -158,14 +146,14 @@ public class ArchivoService {
         return archivoRepository.findByCandidatoIdOrderByFechaCargaDesc(candidato.getId()).stream()
                 .filter(archivo -> archivo.getCategoria() == CategoriaArchivo.CV && "pdf".equals(archivo.getExtension()))
                 .findFirst()
-                .map(archivo -> leerPdf(resolver(archivo.getNombreAlmacenado())))
+                .map(archivo -> leerPdf(archivo.getNombreAlmacenado()))
                 .orElse("");
     }
 
-    private String leerPdf(Path ruta) {
-        try (PDDocument documento = Loader.loadPDF(ruta.toFile())) {
+    private String leerPdf(String ruta) {
+        try (PDDocument documento = Loader.loadPDF(almacenamiento.leer(ruta))) {
             return new PDFTextStripper().getText(documento);
-        } catch (IOException error) {
+        } catch (IOException | RuntimeException error) {
             LOGGER.warn("No se pudo leer el texto del CV {}", ruta, error);
             return "";
         }
@@ -174,13 +162,8 @@ public class ArchivoService {
     @Transactional
     public void eliminar(Long archivoId) {
         Archivo archivo = buscarArchivo(archivoId);
-        Path ruta = resolver(archivo.getNombreAlmacenado());
-        try {
-            Files.deleteIfExists(ruta);
-            archivoRepository.delete(archivo);
-        } catch (IOException error) {
-            throw new AlmacenamientoException("No se pudo eliminar el archivo.", error);
-        }
+        almacenamiento.eliminar(archivo.getNombreAlmacenado());
+        archivoRepository.delete(archivo);
     }
 
     private Archivo buscarArchivo(Long archivoId) {
@@ -236,15 +219,6 @@ public class ArchivoService {
         return carpeta + "-" + identificador;
     }
 
-    // Evita que una ruta guardada salga del directorio de archivos (ej. "../../etc").
-    private Path resolver(String nombreAlmacenado) {
-        Path ruta = directorio.resolve(nombreAlmacenado).normalize();
-        if (!ruta.startsWith(directorio)) {
-            throw new DatoInvalidoException("La ruta del archivo no es válida.");
-        }
-        return ruta;
-    }
-
     private void validarArchivo(MultipartFile archivo, CategoriaArchivo categoria) {
         if (archivo == null || archivo.isEmpty()) {
             throw new DatoInvalidoException("Debes adjuntar un archivo.");
@@ -270,19 +244,26 @@ public class ArchivoService {
         return nombre.substring(nombre.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
     }
 
-    private String nombreSeguro(String nombre) {
-        return Path.of(nombre == null ? "archivo" : nombre).getFileName().toString();
+    // Deja solo el nombre del archivo, sin carpetas ("C:\\x\\cv.pdf" o "../cv.pdf" → "cv.pdf").
+    // Se hace con texto y no con Path.of(): en un servidor sin UTF-8, Path.of() falla con tildes o ñ.
+    // Este nombre solo se guarda para mostrarlo; en el disco el archivo se guarda con un UUID.
+    static String nombreSeguro(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            return "archivo";
+        }
+        String soloNombre = nombre.substring(Math.max(nombre.lastIndexOf('/'), nombre.lastIndexOf('\\')) + 1).trim();
+        return soloNombre.isEmpty() ? "archivo" : soloNombre;
     }
 
     private String tipoContenido(String tipo) {
         return tipo == null || tipo.isBlank() ? "application/octet-stream" : tipo;
     }
 
-    private void borrarFisico(Path ruta) {
+    private void borrarContenido(String ruta) {
         try {
-            Files.deleteIfExists(ruta);
-        } catch (IOException error) {
-            LOGGER.warn("No se pudo limpiar el archivo temporal {}", ruta, error);
+            almacenamiento.eliminar(ruta);
+        } catch (RuntimeException error) {
+            LOGGER.warn("No se pudo limpiar el archivo {}", ruta, error);
         }
     }
 

@@ -312,7 +312,7 @@ Implementado:
 Pendiente:
 
 - Notificaciones por correo y historial de cambios por solicitud.
-- Almacenamiento de archivos en un servicio gestionado (S3 o similar) para producción.
+- Almacenamiento de objetos privado (S3 o Azure Blob) para grandes volúmenes. Hoy el despliegue ya guarda los archivos en MySQL (`ARCHIVOS_ALMACENAMIENTO=base-datos`), que es persistente.
 
 ---
 
