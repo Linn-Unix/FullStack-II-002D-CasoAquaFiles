@@ -30,7 +30,7 @@ flowchart LR
     A[Analista / Evaluador<br/>con JWT] -->|HTTPS| F
     F[Frontend React + Vite<br/>Vercel] -->|fetch + Bearer JWT| B[Backend Spring Boot<br/>monolito /api/v1]
     B -->|JPA + Flyway| D[(MySQL)]
-    B -->|archivos| S[/Carpeta privada<br/>ARCHIVOS_DIRECTORIO/]
+    B -->|archivos: disco o MySQL| S[/Carpeta privada del postulante<br/>ARCHIVOS_ALMACENAMIENTO/]
     F -->|OAuth del evaluador| G[Google Calendar API]
     B -->|texto anonimizado + GROQ_API_KEY| X[IA en Groq]
     B -->|correo transaccional| R[Resend]
@@ -159,6 +159,7 @@ erDiagram
 | V7 | Tabla e índice de `notificaciones` |
 | V8 | Correo único para usuarios internos |
 | V12 | Categoría de anotaciones con autorización y estado/cierre de ofertas |
+| V13 | Tabla `contenido_archivos` (archivos guardados en MySQL con `ARCHIVOS_ALMACENAMIENTO=base-datos`) |
 
 > Una migración ya aplicada **no se modifica**: Flyway valida su checksum. Coordina el siguiente número reservado antes de agregar una migración nueva.
 
@@ -278,7 +279,16 @@ Al confirmar la postulación, el frontend registra la postulación y luego sube 
 - Las rutas guardadas se validan para que no salgan del directorio base (protección contra `../`).
 - `uploads/` está en `.gitignore`.
 
-**Persistencia.** El almacenamiento es en disco del servidor, así que `ARCHIVOS_DIRECTORIO` debe apuntar a un volumen persistente (por ejemplo, un *disk* de Render o un volumen de Railway). Un proveedor sin disco persistente perdería los archivos al reiniciar.
+**Persistencia.** Dónde se guardan los bytes lo decide `ARCHIVOS_ALMACENAMIENTO` (paquete `almacenamiento`, interfaz `AlmacenamientoArchivos`). En los dos modos se mantiene la misma carpeta lógica `nombre-del-postulante-ID/uuid.ext`, registrada en `archivos.nombre_almacenado`:
+
+| Modo | Dónde quedan los archivos | Cuándo usarlo |
+| :--- | :--- | :--- |
+| `disco` (por defecto) | Carpetas reales en `ARCHIVOS_DIRECTORIO` (`AlmacenamientoDisco`) | Desarrollo local y presentación en local: la carpeta del postulante se ve en el explorador |
+| `base-datos` | Tabla `contenido_archivos` de MySQL (`AlmacenamientoBaseDatos`, migración `V13`), con la ruta de la carpeta como clave | **Despliegue** en un servidor sin disco persistente, como Render gratis. `render.yaml` ya lo activa |
+
+Con `base-datos`, un reinicio o un nuevo despliegue de Render **no borra los CV**: quedan en MySQL administrado (Aiven), que es persistente y tiene respaldos. Además, el archivo y su registro se guardan en la **misma transacción**: o quedan los dos o ninguno. Los archivos pesan 5 MB como máximo, así que caben sin problema en la base.
+
+Para un uso corporativo con muchos archivos, el siguiente paso sería un almacenamiento de objetos privado (por ejemplo, S3 o Azure Blob Storage, acorde con Microsoft Entra ID): basta con agregar otra implementación de `AlmacenamientoArchivos`, sin cambiar el resto del sistema.
 
 ## 8. Integración con Google Calendar
 
@@ -351,7 +361,8 @@ sequenceDiagram
 | `JWT_SECRETO` | Clave para firmar los JWT (mínimo 32 caracteres) | Solo para desarrollo |
 | `JWT_EXPIRACION_MINUTOS` | Duración del token | `60` |
 | `CORS_ORIGENES` | Orígenes del frontend, separados por coma | `http://localhost:5173` |
-| `ARCHIVOS_DIRECTORIO` | Carpeta privada de CV e informes | `uploads` |
+| `ARCHIVOS_DIRECTORIO` | Carpeta privada de CV e informes (modo `disco`) | `uploads` |
+| `ARCHIVOS_ALMACENAMIENTO` | `disco` (carpetas en el servidor) o `base-datos` (MySQL, para Render) | `disco` |
 | `CREAR_USUARIOS_PRUEBA` | Crea los usuarios y ofertas ficticias al arrancar | `true` |
 | `CLAVE_USUARIOS_PRUEBA` | Clave de los usuarios ficticios | `aqua123` |
 | `GROQ_API_KEY` | Clave de Groq (empieza con `gsk_`). Sin ella, la IA responde 503 | (vacía) |
@@ -391,7 +402,7 @@ npm run dev               # http://localhost:5173
 - Frontend en **Vercel** (`vercel.json` ya redirige las rutas de la SPA), con `VITE_API_URL` y `VITE_GOOGLE_CLIENT_ID`.
 - Backend en **Render** con Docker (`backend/Dockerfile` y `render.yaml`), con las variables de la sección 10.
 - MySQL administrado en **Aiven** (plan gratuito, conexión con SSL).
-- En Render gratis el disco no es persistente: los CV sirven para la demostración, pero se pierden al redesplegar. En producción se usaría un disco persistente o un servicio de archivos.
+- Render gratis no tiene disco persistente, por eso `render.yaml` usa `ARCHIVOS_ALMACENAMIENTO=base-datos`: los CV, informes y anotaciones quedan en MySQL (Aiven) y sobreviven a reinicios y redespliegues.
 
 Si no se dispone de backend público, la demostración se hace en local y se justifica en la presentación (límites de los planes gratuitos).
 
@@ -420,7 +431,7 @@ Si no se dispone de backend público, la demostración se hace en local y se jus
 
 **Dependencias y parches.** Revisar periódicamente las versiones y avisos de seguridad de las dependencias npm y Maven; priorizar versiones corregidas, revisar cambios incompatibles y ejecutar lint, pruebas y build antes del despliegue. Mantener el lockfile (`package-lock.json`) sincronizado y no actualizar librerías directamente en producción sin validar la aplicación.
 
-**Respaldo y recuperación.** La base MySQL y el directorio configurado por `ARCHIVOS_DIRECTORIO` son persistencias distintas: respaldar ambos, proteger los respaldos con control de acceso y cifrado, y probar restauraciones. Coordinar la recuperación de la base con sus archivos para no dejar registros de CV/informes sin su contenido correspondiente. Definir frecuencia y retención según las necesidades operacionales; actualmente la aplicación no programa ni administra estos respaldos.
+**Respaldo y recuperación.** Con `ARCHIVOS_ALMACENAMIENTO=base-datos`, un respaldo de MySQL incluye los registros y el contenido de los archivos juntos. Con `disco`, la base MySQL y el directorio configurado por `ARCHIVOS_DIRECTORIO` son persistencias distintas: respaldar ambos, proteger los respaldos con control de acceso y cifrado, y probar restauraciones. Coordinar la recuperación de la base con sus archivos para no dejar registros de CV/informes sin su contenido correspondiente. Definir frecuencia y retención según las necesidades operacionales; actualmente la aplicación no programa ni administra estos respaldos.
 
 **Secretos.** No guardar `.env`, claves de Resend, credenciales MySQL ni `JWT_SECRETO` en Git o variables `VITE_*`. En despliegue, usar el almacén de secretos del proveedor, limitar quién puede leerlos y rotarlos si se sospecha exposición. Desactivar los usuarios ficticios con `CREAR_USUARIOS_PRUEBA=false` fuera de ambientes de demostración.
 
