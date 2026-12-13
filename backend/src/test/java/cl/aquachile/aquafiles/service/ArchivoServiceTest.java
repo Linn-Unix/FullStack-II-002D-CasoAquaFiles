@@ -22,6 +22,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import cl.aquachile.aquafiles.almacenamiento.AlmacenamientoDisco;
 import cl.aquachile.aquafiles.dto.ArchivoResponse;
 import cl.aquachile.aquafiles.entity.Archivo;
 import cl.aquachile.aquafiles.entity.Candidato;
@@ -53,7 +54,7 @@ class ArchivoServiceTest {
     void setUp() throws Exception {
         directorio = Files.createTempDirectory("aquafiles-test-");
         archivoService = new ArchivoService(
-                archivoRepository, candidatoService, usuarioService, directorio.toString());
+                archivoRepository, candidatoService, usuarioService, new AlmacenamientoDisco(directorio.toString()));
     }
 
     @AfterEach
