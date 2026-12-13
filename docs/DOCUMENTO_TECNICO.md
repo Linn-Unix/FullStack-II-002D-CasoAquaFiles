@@ -27,18 +27,19 @@ Monorepositorio con dos proyectos: el frontend en la raíz y el backend en `back
 ```mermaid
 flowchart LR
     P[Postulante<br/>sin sesión] -->|HTTPS| F
-    A[Analista / Evaluador<br/>con JWT] -->|HTTPS| F
+    A[Analista / Evaluador / Jefatura<br/>con JWT] -->|HTTPS| F
     F[Frontend React + Vite<br/>Vercel] -->|fetch + Bearer JWT| B[Backend Spring Boot<br/>monolito /api/v1]
     B -->|JPA + Flyway| D[(MySQL)]
     B -->|archivos| S[/Carpeta privada<br/>ARCHIVOS_DIRECTORIO/]
     F -->|OAuth del evaluador| G[Google Calendar API]
+    F -->|guarda la reserva| B
     B -->|texto anonimizado + GROQ_API_KEY| X[IA en Groq]
     B -->|correo transaccional| R[Resend]
 ```
 
 - **Frontend:** SPA en React. Llama a la API con `fetch` (`src/services/api.js`), que agrega el token, traduce los errores HTTP a mensajes en español y borra la sesión ante un 401.
 - **Backend:** monolito en capas `controller → service → repository → entity`. Toda la lógica de negocio (transiciones de estado, reglas de ofertas, validación de archivos) está en los servicios.
-- **Base de datos:** MySQL, versionada con migraciones Flyway (`V1` a `V8` y `V12` en esta rama).
+- **Base de datos:** MySQL, versionada con migraciones Flyway (`V1` a `V12`; el número `V9` quedó reservado y no se usó).
 
 ## 2. Tecnologías
 
@@ -61,6 +62,8 @@ erDiagram
     CANDIDATOS ||--o| EVALUACIONES : "tiene una evaluación"
     ARCHIVOS |o--o| EVALUACIONES : "es el informe de"
     USUARIOS ||..o{ CANDIDATOS : "responsable (por nombre)"
+    CANDIDATOS ||--o| RESERVAS : "tiene una entrevista reservada"
+    CANDIDATOS ||--o{ BITACORA : "registra su historial"
 
     OFERTAS {
         bigint id PK
@@ -124,7 +127,7 @@ erDiagram
         varchar nombre
         varchar correo UK
         varchar clave "BCrypt"
-        varchar rol "ANALISTA | EVALUADOR"
+        varchar rol "ANALISTA | EVALUADOR | JEFATURA"
         boolean activo
     }
     NOTIFICACIONES {
@@ -136,6 +139,30 @@ erDiagram
         varchar detalle_error
         datetime fecha_creacion
     }
+    RESERVAS {
+        bigint id PK
+        bigint candidato_id FK "único"
+        varchar evento_id "id del evento de Google"
+        datetime inicio
+        int duracion_minutos
+        varchar participantes "correos separados por coma"
+        varchar url_meet
+        varchar url_evento
+        varchar estado "AGENDADA | REPROGRAMADA"
+        varchar creada_por
+        datetime fecha_creacion
+        datetime fecha_modificacion
+    }
+    BITACORA {
+        bigint id PK
+        bigint candidato_id FK
+        varchar accion
+        varchar estado_anterior
+        varchar estado_nuevo
+        varchar usuario_responsable
+        varchar comentario
+        datetime fecha
+    }
 ```
 
 | Concepto del caso | Dónde está |
@@ -145,6 +172,9 @@ erDiagram
 | Solicitud de evaluación | Se crea en `evaluaciones` al derivar al candidato |
 | Responsable | `candidatos.responsable`: nombre de un usuario con rol `EVALUADOR` |
 | Estados | `candidatos.estado` (ver [sección 6](#6-flujo-de-estados)) |
+| Entrevista agendada | Tabla `reservas`: evento de Google Calendar, enlace de Meet e invitados |
+| Bitácora | Tabla `bitacora`: cada cambio de estado o derivación, con usuario y fecha |
+| Jefatura | Rol `JEFATURA` en `usuarios`; consulta indicadores calculados desde `candidatos` |
 
 **Migraciones Flyway** (`backend/src/main/resources/db/migration`):
 
@@ -158,6 +188,8 @@ erDiagram
 | V6 | Tabla `ofertas` y `candidatos.oferta_id` |
 | V7 | Tabla e índice de `notificaciones` |
 | V8 | Correo único para usuarios internos |
+| V10 | Tabla `reservas` (Google Calendar y Meet) |
+| V11 | Tabla e índice de `bitacora` |
 | V12 | Categoría de anotaciones con autorización y estado/cierre de ofertas |
 
 > Una migración ya aplicada **no se modifica**: Flyway valida su checksum. Coordina el siguiente número reservado antes de agregar una migración nueva.
@@ -188,6 +220,7 @@ erDiagram
 | PATCH | `/candidatos/{id}/aprobar` · `/rechazar` | Analista | Etapa técnica |
 | PATCH | `/candidatos/{id}/derivar` | Analista | Deriva con `{"responsable": "..."}` |
 | PATCH | `/candidatos/{id}/agendar` · `/finalizar` | Evaluador | Cambios de estado del evaluador |
+| GET | `/candidatos/{id}/bitacora` | Analista | Historial de acciones del candidato |
 | GET | `/candidatos/{id}/archivos` | Analista y evaluador | Lista el CV y el informe |
 | POST | `/candidatos/{id}/archivos/anotaciones` | Evaluador asignado | Sube anotaciones PDF, DOCX o TXT y registra autorización |
 | GET | `/archivos/{id}/descargar` | Analista y evaluador | Descarga el archivo; las anotaciones solo las descarga el analista o el evaluador asignado |
@@ -196,7 +229,11 @@ erDiagram
 | PUT | `/evaluaciones/{id}` | Evaluador | Fecha, resultado y observaciones |
 | POST | `/evaluaciones/{id}/informe` | Evaluador | Sube el informe y finaliza el proceso |
 | GET | `/usuarios/evaluadores` | Analista | Responsables disponibles |
-| GET | `/dashboard/resumen` | Analista | Indicadores del proceso |
+| GET | `/dashboard/resumen` | Analista y jefatura | Indicadores del proceso |
+| GET | `/dashboard/jefatura?responsable=&etapa=&desde=&hasta=` | Analista y jefatura | Panel de jefatura: etapas, entrevistas agendadas, carga por responsable y casos atrasados |
+| GET | `/reservas?candidatoId=` | Analista y evaluador | Reserva de entrevista del candidato (lista vacía si no tiene) |
+| POST | `/reservas` | Evaluador | Guarda la entrevista creada en Google Calendar (evento, fecha, invitados y Meet) |
+| PUT | `/reservas/{id}` | Evaluador | Reprograma la misma reserva: nueva fecha y, opcionalmente, nuevos invitados |
 | GET | `/notificaciones` | Analista | Últimas 100 notificaciones, de la más reciente a la más antigua |
 | POST | `/ia/candidatos/{id}/analisis` | Analista | Sugerencia de la IA: puntaje orientativo, requisitos, fortalezas, brechas, preguntas y criterios |
 
@@ -214,7 +251,7 @@ erDiagram
 | 403 | El rol no tiene permiso para esa ruta |
 | 404 | El recurso no existe (o la oferta no está publicada, para el portal) |
 | 503 | El apoyo de IA no está configurado, se alcanzó el límite del plan gratuito o la IA no respondió (el resto del sistema sigue funcionando) |
-| 409 | Regla de negocio: RUT duplicado, cambio de estado no permitido, segundo CV, oferta cerrada o eliminar una oferta con postulaciones |
+| 409 | Regla de negocio: RUT duplicado, cambio de estado no permitido, segundo CV, oferta cerrada, eliminar una oferta con postulaciones, agendar sin derivación o crear una segunda reserva |
 
 **Correo con Resend.** `NotificacionService` envía avisos al postulante al recibir una postulación, al evaluador cuando se le asigna un caso y al postulante al agendar/reprogramar una entrevista o cerrar el proceso. También avisa al analista cuando llega una postulación. Cada intento registra destinatario, evento, estado, identificador de Resend o detalle de error. Una falla HTTP, de conexión o de configuración se registra como `ERROR` y no interrumpe el flujo principal; las plantillas no adjuntan el CV. El dashboard del analista consulta solo los 100 registros más recientes.
 
@@ -230,7 +267,15 @@ El inicio y la renovación de sesión requieren una cuenta activa con correo cor
 
 **Doble protección.** En el frontend, `RutaProtegida` oculta las pantallas que no corresponden al rol. En el backend, cada ruta interna exige el rol correcto. Ocultar un botón no reemplaza la autorización: sin el rol adecuado, la API responde 403 aunque se llame directamente.
 
-Se usan solo dos roles internos, **ANALISTA** y **EVALUADOR**, como en el flujo del caso. El postulante no tiene cuenta: usa las rutas públicas.
+Hay tres roles internos:
+
+| Rol | Permisos en la API |
+| :--- | :--- |
+| **ANALISTA** | Ofertas, candidatos, derivación, IA, notificaciones, dashboard y consulta de reservas |
+| **EVALUADOR** | Evaluaciones, agendar y finalizar, anotaciones, informe y crear o reprogramar reservas |
+| **JEFATURA** | Solo `GET /dashboard/**`. Cualquier otra ruta interna responde **403**, así que no puede modificar información |
+
+El postulante no tiene cuenta: usa las rutas públicas.
 
 **Acceso corporativo simulado.** El selector de cuentas de prueba de `LoginPage` solo completa el nombre de usuario. La persona todavía debe escribir su contraseña y el backend autentica con el endpoint normal y emite el JWT. No existe conexión con Microsoft Entra ID ni se debe presentar esta demostración como inicio de sesión único real.
 
@@ -260,6 +305,15 @@ Las ofertas tienen un ciclo separado: `BORRADOR → PUBLICADA ↔ DESPUBLICADA �
 
 El postulante ve una versión simplificada (`EstadoCandidato.etiquetaParaPostulante`) que no revela decisiones internas.
 
+### Panel de jefatura
+
+`PanelJefaturaService` calcula los indicadores con los datos de `candidatos` (solo lectura, `@Transactional(readOnly = true)`):
+
+- **Etapas:** pendientes, en proceso y finalizadas, con la misma agrupación de la tabla anterior. **Entrevistas agendadas** cuenta los candidatos en estado `AGENDADO`.
+- **Carga por responsable:** agrupa por `candidatos.responsable` (los no derivados quedan como "Sin asignar") y cuenta asignados, en proceso, finalizados y atrasados.
+- **Casos atrasados:** un caso no finalizado está atrasado si lleva **más días que `JEFATURA_PLAZO_DIAS`** (7 por defecto) en la etapa actual. Los días se cuentan desde `fecha_derivacion` si ya fue derivado y, si no, desde `fecha_solicitud`.
+- **Filtros opcionales:** `responsable`, `etapa` (Pendiente, En proceso o Finalizada) y rango `desde`–`hasta` sobre la fecha de solicitud. Un rango invertido o una etapa inexistente responden 400. La lista de responsables del filtro siempre se arma con todos los casos.
+
 ## 7. Almacenamiento de CV e informes
 
 Al confirmar la postulación, el frontend registra la postulación y luego sube el CV. El backend (`ArchivoService`):
@@ -288,6 +342,10 @@ Basada en el ejemplo `aqua-calendar` entregado por el profesor (`src/services/go
 2. **Google Identity Services** (`index.html` carga `https://accounts.google.com/gsi/client`) abre la ventana de permiso de Google y entrega un token de acceso con el permiso `calendar.events`.
 3. El frontend crea el evento en el calendario del evaluador (`POST https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=all`): 30 minutos, enlace de Google Meet e invitación al correo del candidato.
 4. Se muestran los enlaces **Ver en Google Calendar** y **Entrar a Google Meet**.
+5. El frontend **guarda la reserva** en AquaFiles (`POST /reservas`): id del evento, fecha y hora, duración, invitados, enlaces y estado `AGENDADA`. `ReservaService` deja la evaluación con la misma fecha y el candidato en `AGENDADO`.
+6. **Reprogramar:** el frontend mueve el **mismo evento** con `PATCH …/events/{eventoId}?sendUpdates=all` (Google avisa a los invitados) y luego actualiza la reserva (`PUT /reservas/{id}`, estado `REPROGRAMADA`). El backend sincroniza la fecha de la evaluación y envía el correo de entrevista reprogramada.
+
+El evaluador elige la hora y los participantes (correos validados en el frontend y en el backend). Cada candidato tiene **una sola reserva vigente**: una segunda reserva responde 409, y el cambio se hace reprogramando. Si Google crea el evento pero AquaFiles no puede guardarlo, la interfaz lo avisa para que el evaluador lo revise antes de reintentar.
 
 **Configuración:**
 
@@ -360,6 +418,7 @@ sequenceDiagram
 | `RESEND_API_URL` | Endpoint de Resend | `https://api.resend.com/emails` |
 | `RESEND_API_KEY` | Clave secreta de Resend (solo backend) | (vacía) |
 | `RESEND_FROM_EMAIL` | Remitente verificado en Resend | (vacío) |
+| `JEFATURA_PLAZO_DIAS` | Días en una misma etapa antes de marcar un caso como atrasado | `7` |
 | `PORT` | Puerto HTTP | `8080` |
 
 **Frontend** (`.env.local`, ver `.env.example`):
