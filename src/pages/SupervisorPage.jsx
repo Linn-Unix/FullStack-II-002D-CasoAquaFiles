@@ -161,7 +161,7 @@ function SupervisorPage({ candidatos, evaluadores, actualizarCandidato, alCrearS
         </div>
         <div className="col-lg-4">
           {/* key reinicia la ficha (y su edición) cada vez que se selecciona otro candidato. */}
-          <FichaSupervisor key={seleccionado?.id} candidato={seleccionado} evaluadores={evaluadores} actualizarCandidato={actualizarCandidato} />
+          <FichaSupervisor key={`${seleccionado?.id}-${seleccionado?.rut}`} candidato={seleccionado} evaluadores={evaluadores} actualizarCandidato={actualizarCandidato} />
         </div>
       </div>
       </>
