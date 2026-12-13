@@ -369,6 +369,23 @@ describe('Analista con datos de la API', () => {
     expect(await screen.findAllByText('Juanito Pérez')).not.toHaveLength(0)
   })
 
+  it('la ficha del analista no conserva datos de ejemplo cuando llega un candidato real con el mismo id', async () => {
+    prepararSesionApi()
+    const real = {
+      ...candidatosApi[0],
+      nombre: 'Ignacio Paredes',
+      rut: '21.345.678-4',
+      observaciones: null,
+      estado: 'FINALIZADO',
+    }
+    simularApi({ 'GET /candidatos': { cuerpo: [real] } })
+    renderizarApp('/supervisor', ROLES.SUPERVISOR)
+
+    expect(await screen.findAllByText('Ignacio Paredes')).not.toHaveLength(0)
+    expect(screen.getByLabelText(/observaciones técnicas/i)).toHaveValue('')
+    expect(screen.queryByDisplayValue(candidatosApi[0].observaciones)).not.toBeInTheDocument()
+  })
+
   it('aprueba a un candidato y actualiza su estado', async () => {
     prepararSesionApi()
     const enRevision = candidatosApi.find((candidato) => candidato.estado === 'REVISION')
