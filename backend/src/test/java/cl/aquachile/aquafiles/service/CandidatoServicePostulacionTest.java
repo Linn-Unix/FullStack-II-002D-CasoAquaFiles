@@ -13,10 +13,12 @@ import cl.aquachile.aquafiles.dto.PostulacionRequest;
 import cl.aquachile.aquafiles.dto.PostulacionResponse;
 import cl.aquachile.aquafiles.entity.Candidato;
 import cl.aquachile.aquafiles.entity.EstadoCandidato;
+import cl.aquachile.aquafiles.entity.EstadoOferta;
 import cl.aquachile.aquafiles.entity.Oferta;
 import cl.aquachile.aquafiles.exception.RecursoNoEncontradoException;
 import cl.aquachile.aquafiles.exception.ReglaNegocioException;
 import cl.aquachile.aquafiles.repository.CandidatoRepository;
+import cl.aquachile.aquafiles.repository.BitacoraRepository;
 import cl.aquachile.aquafiles.repository.EvaluacionRepository;
 import cl.aquachile.aquafiles.repository.OfertaRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,11 +39,22 @@ class CandidatoServicePostulacionTest {
     @Mock
     private OfertaRepository ofertaRepository;
 
+    @Mock
+    private BitacoraRepository bitacoraRepository;
+
+    @Mock
+    private UsuarioService usuarioService;
+
+    @Mock
+    private NotificacionService notificacionService;
+
     private CandidatoService candidatoService;
 
     @BeforeEach
     void setUp() {
-        candidatoService = new CandidatoService(candidatoRepository, evaluacionRepository, ofertaRepository);
+        candidatoService = new CandidatoService(
+                candidatoRepository, evaluacionRepository, ofertaRepository, bitacoraRepository,
+                usuarioService, notificacionService);
     }
 
     @Test
@@ -56,6 +69,7 @@ class CandidatoServicePostulacionTest {
         assertEquals(EstadoCandidato.REVISION, respuesta.estado());
         assertEquals("En revisión técnica", respuesta.estadoGeneral());
         verify(candidatoRepository).save(any(Candidato.class));
+        verify(notificacionService).notificarPostulacion(any(Candidato.class));
     }
 
     @Test
@@ -73,7 +87,8 @@ class CandidatoServicePostulacionTest {
         oferta.setCargo("Técnico Acuícola");
         oferta.setFamilia("Operaciones");
         oferta.setUbicacion("Castro");
-        when(ofertaRepository.findByIdAndPublicadaTrue(7L)).thenReturn(Optional.of(oferta));
+        oferta.setEstado(EstadoOferta.PUBLICADA);
+        when(ofertaRepository.findById(7L)).thenReturn(Optional.of(oferta));
         when(candidatoRepository.existsByRut("15.678.432-K")).thenReturn(false);
         when(candidatoRepository.save(any(Candidato.class)))
                 .thenAnswer(invocacion -> invocacion.getArgument(0));
@@ -87,10 +102,21 @@ class CandidatoServicePostulacionTest {
 
     @Test
     void rechazaPostularAUnaOfertaNoPublicada() {
-        when(ofertaRepository.findByIdAndPublicadaTrue(9L)).thenReturn(Optional.empty());
+        when(ofertaRepository.findById(9L)).thenReturn(Optional.empty());
 
         assertThrows(RecursoNoEncontradoException.class,
                 () -> candidatoService.registrarPostulacion(solicitud("15.678.432-K", 9L)));
+        verify(candidatoRepository, never()).save(any(Candidato.class));
+    }
+
+    @Test
+    void respondeConflictoAlPostularAUnaOfertaCerrada() {
+        Oferta oferta = new Oferta();
+        oferta.setEstado(EstadoOferta.CERRADA);
+        when(ofertaRepository.findById(10L)).thenReturn(Optional.of(oferta));
+
+        assertThrows(ReglaNegocioException.class,
+                () -> candidatoService.registrarPostulacion(solicitud("15.678.432-K", 10L)));
         verify(candidatoRepository, never()).save(any(Candidato.class));
     }
 

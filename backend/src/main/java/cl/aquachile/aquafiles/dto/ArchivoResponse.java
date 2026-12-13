@@ -13,7 +13,8 @@ public record ArchivoResponse(
         String categoria,
         String carpeta,
         long tamano,
-        LocalDateTime fechaCarga) {
+        LocalDateTime fechaCarga,
+        boolean autorizacionRegistrada) {
 
     public static ArchivoResponse desde(Archivo archivo) {
         return new ArchivoResponse(
@@ -25,7 +26,8 @@ public record ArchivoResponse(
                 archivo.getCategoria() == null ? null : archivo.getCategoria().name(),
                 carpetaDe(archivo.getNombreAlmacenado()),
                 archivo.getTamano(),
-                archivo.getFechaCarga());
+                archivo.getFechaCarga(),
+                archivo.isAutorizacionRegistrada());
     }
 
     // "tomas-fuentes-12/abc.pdf" → "tomas-fuentes-12". Los archivos antiguos no tienen carpeta.

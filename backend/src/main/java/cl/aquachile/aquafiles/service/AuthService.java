@@ -23,6 +23,7 @@ public class AuthService {
     public LoginResponse login(LoginRequest datos) {
         Usuario usuario = usuarioService.buscarPorUsuario(datos.usuario())
                 .filter(Usuario::isActivo)
+                .filter(encontrado -> usuarioService.correoCorporativoValido(encontrado.getCorreo()))
                 .filter(encontrado -> usuarioService.claveCorrecta(encontrado, datos.clave()))
                 .orElseThrow(CredencialesInvalidasException::new);
         return respuesta(usuario);
@@ -33,6 +34,7 @@ public class AuthService {
     public LoginResponse renovar(String nombreUsuario) {
         Usuario usuario = usuarioService.buscarPorUsuario(nombreUsuario)
                 .filter(Usuario::isActivo)
+                .filter(encontrado -> usuarioService.correoCorporativoValido(encontrado.getCorreo()))
                 .orElseThrow(CredencialesInvalidasException::new);
         return respuesta(usuario);
     }

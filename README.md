@@ -12,7 +12,8 @@ Portal de empleos → Postulación con CV → Analista de Reclutamiento → Filt
 
 | Documento | Contenido |
 | :--- | :--- |
-| [Manual de usuario](docs/MANUAL_USUARIO.md) | Uso de cada pantalla con capturas: portal, postulación, acceso interno, ofertas, evaluación y dashboard |
+| [Especificación de requisitos (ERS)](docs/ERS.md) | Problema, roles, requisitos funcionales y no funcionales, reglas de negocio y trazabilidad con la pauta |
+| [Manual de usuario](docs/MANUAL_USUARIO.md) | Uso de cada pantalla con capturas: portal, postulación, acceso interno, ofertas, evaluación, agenda, dashboard y jefatura |
 | [Documento técnico de integración](docs/DOCUMENTO_TECNICO.md) | Arquitectura, modelo de datos, endpoints y Swagger, JWT, variables de entorno, CV, Google Calendar, IA y seguridad |
 | [Informe de pruebas](docs/INFORME_PRUEBAS.md) | Pruebas unitarias y funcionales, cobertura del frontend y del backend, y cómo reproducirlas |
 | [Guía de despliegue](docs/GUIA_DESPLIEGUE.md) | Publicar el frontend, el backend y la base de datos |
@@ -83,6 +84,7 @@ Hoy el proceso de selección se apoya en planillas Excel, Planner y archivos rep
 | `analista` | `aqua123` | Rosa Martínez | Analista de Reclutamiento |
 | `evaluador` | `aqua123` | Luis Herrera | Profesional Evaluador |
 | `evaluadora` | `aqua123` | Andrea Vidal | Profesional Evaluador |
+| `jefatura` | `aqua123` | Carolina Fuentes | Jefatura (solo consulta) |
 
 > Los usuarios y tres ofertas de ejemplo se crean al iniciar el backend (`CREAR_USUARIOS_PRUEBA=true`). Las claves se guardan cifradas con BCrypt.
 
@@ -312,7 +314,7 @@ Implementado:
 Pendiente:
 
 - Notificaciones por correo y historial de cambios por solicitud.
-- Almacenamiento de archivos en un servicio gestionado (S3 o similar) para producción.
+- Almacenamiento de objetos privado (S3 o Azure Blob) para grandes volúmenes. Hoy el despliegue ya guarda los archivos en MySQL (`ARCHIVOS_ALMACENAMIENTO=base-datos`), que es persistente.
 
 ---
 
@@ -363,9 +365,10 @@ FullStack-II-002D-CasoAquaFiles/
 │   ├── src/main/java/.../controller/  # Endpoints /api/v1/...
 │   ├── src/main/java/.../service/     # Reglas de negocio
 │   ├── src/main/java/.../security/    # Filtro y servicio JWT
-│   ├── src/main/resources/db/migration/ # Migraciones Flyway V1 a V6
+│   ├── src/main/resources/db/migration/ # Migraciones Flyway V1 a V12
 │   └── src/test/                      # Pruebas JUnit, MockMvc y perfil H2
 ├── docs/
+│   ├── ERS.md                         # Especificación de requisitos
 │   ├── MANUAL_USUARIO.md              # Manual con capturas
 │   ├── DOCUMENTO_TECNICO.md           # Arquitectura, API, JWT, CV, seguridad
 │   ├── INFORME_PRUEBAS.md             # Pruebas y cobertura

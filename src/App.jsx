@@ -4,11 +4,13 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import './App.css'
 import AppNavbar from './components/AppNavbar'
 import RutaProtegida from './components/RutaProtegida'
+import TutorialGuiado from './components/TutorialGuiado'
 import { candidatosIniciales } from './data/candidatos'
 import { ROLES } from './data/roles'
 import DashboardPage from './pages/DashboardPage'
 import DetalleOfertaPage from './pages/DetalleOfertaPage'
 import InicioPage from './pages/InicioPage'
+import JefaturaPage from './pages/JefaturaPage'
 import LoginPage from './pages/LoginPage'
 import NoEncontradaPage from './pages/NoEncontradaPage'
 import OfertasAdminPage from './pages/OfertasAdminPage'
@@ -61,6 +63,7 @@ function App({ rolInicial = null }) {
   // 4. Modo oscuro activado o no.
   const [modoOscuro, setModoOscuro] = useState(false)
   const [apiDisponible, setApiDisponible] = useState(false)
+  const [forzarTutorialAbierto, setForzarTutorialAbierto] = useState(false)
 
   // Solo el analista necesita la lista completa de candidatos.
   // El evaluador trae sus datos desde /evaluaciones (no tiene permiso para /candidatos).
@@ -109,20 +112,30 @@ function App({ rolInicial = null }) {
   function actualizarCandidato(id, cambios) {
     const candidatoActual = candidatos.find((candidato) => candidato.id === id)
     const actualizado = candidatoActual ? { ...candidatoActual, ...cambios } : null
-    setCandidatos((actuales) =>
-      actuales.map((candidato) => (candidato.id === id ? actualizado : candidato)),
-    )
 
-    if (!leerSesion()?.token || !apiDisponible || !actualizado) return
+    if (!actualizado) return Promise.resolve(false)
+    if (!leerSesion()?.token || !apiDisponible) {
+      setCandidatos((actuales) =>
+        actuales.map((candidato) => (candidato.id === id ? actualizado : candidato)),
+      )
+      return Promise.resolve(true)
+    }
 
     const operacion = cambios.estado
       ? cambiarEstado(id, cambios.estado, cambios)
       : actualizarCandidatoApi(actualizado)
-    operacion
-      .then((respuesta) => setCandidatos((actuales) =>
-        actuales.map((candidato) => (candidato.id === id ? { ...candidato, ...respuesta } : candidato)),
-      ))
-      .catch((error) => setErrorApi(error.message))
+    return operacion
+      .then((respuesta) => {
+        setCandidatos((actuales) =>
+          actuales.map((candidato) => (candidato.id === id ? { ...candidato, ...respuesta } : candidato)),
+        )
+        setErrorApi('')
+        return true
+      })
+      .catch((error) => {
+        setErrorApi(error.message)
+        return false
+      })
   }
 
   async function actualizarEvaluacion(id, cambios, archivo) {
@@ -193,6 +206,7 @@ function App({ rolInicial = null }) {
 
   function cerrarSesion() {
     borrarSesion()
+    setForzarTutorialAbierto(false)
     // Se borran los datos del evaluador anterior para que el siguiente usuario no los vea.
     setEvaluaciones([])
     setEvaluacionesCargadas(false)
@@ -214,7 +228,19 @@ function App({ rolInicial = null }) {
 
   return (
     <div className={modoOscuro ? 'theme-dark' : ''}>
-      <AppNavbar rol={rol} nombreUsuario={nombreUsuario} alCerrarSesion={cerrarSesion} />
+      <AppNavbar
+        rol={rol}
+        nombreUsuario={nombreUsuario}
+        alCerrarSesion={cerrarSesion}
+        alVerTutorial={() => setForzarTutorialAbierto(true)}
+      />
+      <TutorialGuiado
+        key={`${rol}:${leerSesion()?.usuario ?? nombreUsuario}`}
+        rol={rol}
+        nombreUsuario={nombreUsuario}
+        forzarAbierto={forzarTutorialAbierto}
+        alCerrar={() => setForzarTutorialAbierto(false)}
+      />
       {errorApi && (
         <div className="container mt-3">
           <div className="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
@@ -273,6 +299,14 @@ function App({ rolInicial = null }) {
           element={
             <RutaProtegida rolActual={rol} rolesPermitidos={[ROLES.SUPERVISOR]}>
               <DashboardPage {...propsTema} candidatos={candidatos} />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/jefatura"
+          element={
+            <RutaProtegida rolActual={rol} rolesPermitidos={[ROLES.JEFATURA]}>
+              <JefaturaPage {...propsTema} />
             </RutaProtegida>
           }
         />

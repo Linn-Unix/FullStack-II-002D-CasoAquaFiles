@@ -1,6 +1,8 @@
 package cl.aquachile.aquafiles.service;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,12 +26,14 @@ public class EvaluacionService {
     private final EvaluacionRepository evaluacionRepository;
     private final CandidatoService candidatoService;
     private final ArchivoService archivoService;
+    private final NotificacionService notificacionService;
 
     public EvaluacionService(EvaluacionRepository evaluacionRepository, CandidatoService candidatoService,
-                             ArchivoService archivoService) {
+                             ArchivoService archivoService, NotificacionService notificacionService) {
         this.evaluacionRepository = evaluacionRepository;
         this.candidatoService = candidatoService;
         this.archivoService = archivoService;
+        this.notificacionService = notificacionService;
     }
 
     // 1. Candidatos derivados (y los que ya avanzaron), los más nuevos primero.
@@ -49,6 +53,8 @@ public class EvaluacionService {
     public EvaluacionResponse actualizar(Long id, EvaluacionRequest datos) {
         Evaluacion evaluacion = buscarEntidad(id);
         Candidato candidato = evaluacion.getCandidato();
+        EstadoCandidato estadoAnterior = candidato.getEstado();
+        LocalDate fechaAnterior = evaluacion.getFechaEntrevista();
 
         if (candidato.getEstado() == EstadoCandidato.FINALIZADO) {
             throw new ReglaNegocioException("El proceso ya está finalizado y la evaluación no se puede modificar.");
@@ -64,6 +70,12 @@ public class EvaluacionService {
         // 2.1- Si hay fecha, el candidato queda AGENDADO (o se reagenda).
         if (datos.fechaEntrevista() != null && candidato.getEstado() != EstadoCandidato.AGENDADO) {
             candidatoService.cambiarEstado(candidato.getId(), EstadoCandidato.AGENDADO);
+        }
+        boolean primeraAgenda = estadoAnterior != EstadoCandidato.AGENDADO;
+        if (datos.fechaEntrevista() != null
+                && (primeraAgenda || !Objects.equals(fechaAnterior, datos.fechaEntrevista()))) {
+            notificacionService.notificarEntrevista(
+                    candidato, datos.fechaEntrevista(), !primeraAgenda);
         }
         return EvaluacionResponse.desde(evaluacion);
     }
@@ -84,6 +96,7 @@ public class EvaluacionService {
         Archivo informe = archivoService.guardarEntidad(candidato, archivo, CategoriaArchivo.INFORME);
         evaluacion.setInforme(informe);
         candidatoService.cambiarEstado(candidato.getId(), EstadoCandidato.FINALIZADO);
+        notificacionService.notificarCierre(candidato);
         return EvaluacionResponse.desde(evaluacion);
     }
 

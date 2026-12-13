@@ -4,4 +4,5 @@ import { ROLES } from './roles'
 export const RUTA_INICIAL = {
   [ROLES.SUPERVISOR]: '/supervisor',
   [ROLES.PSICOLOGO]: '/psicologo',
+  [ROLES.JEFATURA]: '/jefatura',
 }

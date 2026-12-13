@@ -11,7 +11,11 @@ function OfertaCard({ oferta }) {
         <h3 className="h5">{oferta.cargo}</h3>
         <p className="mb-1"><i className="bi bi-geo-alt" /> {oferta.ubicacion} · {oferta.modalidadEtiqueta}</p>
         <p className="mb-1"><i className="bi bi-cash-coin" /> {formatearSueldo(oferta.sueldoMinimo, oferta.sueldoMaximo)}</p>
-        <p className="small text-body-secondary">Publicada el {formatearFecha(oferta.fechaPublicacion)} · {oferta.cupos} cupo(s)</p>
+        <p className="small text-body-secondary">
+          Publicada el {formatearFecha(oferta.fechaPublicacion)}
+          {oferta.fechaCierre && ` · Cierre ${formatearFecha(oferta.fechaCierre)}`}
+          {' · '}{oferta.cupos} cupo(s)
+        </p>
         <Link className="btn btn-outline-primary btn-sm mt-auto" to={`/empleos/${oferta.id}`}>
           Ver detalle <span className="visually-hidden">de {oferta.cargo}</span> <i className="bi bi-arrow-right" />
         </Link>

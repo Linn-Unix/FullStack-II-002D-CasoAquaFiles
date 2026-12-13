@@ -23,6 +23,9 @@ public class Usuario {
     @Column(nullable = false, length = 120)
     private String nombre;
 
+    @Column(nullable = false, unique = true, length = 120)
+    private String correo;
+
     // Clave cifrada con BCrypt (se ve como "$2a$10$...").
     @Column(nullable = false, length = 100)
     private String clave;
@@ -39,9 +42,10 @@ public class Usuario {
     protected Usuario() {
     }
 
-    public Usuario(String usuario, String nombre, String clave, Rol rol) {
+    public Usuario(String usuario, String nombre, String correo, String clave, Rol rol) {
         this.usuario = usuario;
         this.nombre = nombre;
+        this.correo = correo;
         this.clave = clave;
         this.rol = rol;
     }
@@ -49,6 +53,7 @@ public class Usuario {
     public Long getId() { return id; }
     public String getUsuario() { return usuario; }
     public String getNombre() { return nombre; }
+    public String getCorreo() { return correo; }
     public String getClave() { return clave; }
     public Rol getRol() { return rol; }
     public boolean isActivo() { return activo; }
