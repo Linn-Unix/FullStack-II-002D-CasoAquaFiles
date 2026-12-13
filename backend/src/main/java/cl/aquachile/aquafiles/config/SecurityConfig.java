@@ -49,6 +49,7 @@ public class SecurityConfig {
                         .requestMatchers("/error", "/api/v1/verificacion", "/api/v1/auth/login").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/postulaciones", "/api/v1/postulaciones/*/cv").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/candidatos/*/archivos/anotaciones").hasRole("EVALUADOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/candidatos/consulta").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/portal/**").permitAll()
                         // 3.2- Reservas de Calendar: el analista consulta; solo el evaluador agenda y reprograma.

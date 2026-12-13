@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import cl.aquachile.aquafiles.dto.OfertaRequest;
 import cl.aquachile.aquafiles.dto.OfertaResponse;
 import cl.aquachile.aquafiles.entity.Modalidad;
+import cl.aquachile.aquafiles.entity.EstadoOferta;
+import cl.aquachile.aquafiles.entity.MotivoCierreOferta;
 import cl.aquachile.aquafiles.entity.Oferta;
 import cl.aquachile.aquafiles.exception.DatoInvalidoException;
 import cl.aquachile.aquafiles.exception.RecursoNoEncontradoException;
@@ -50,6 +52,9 @@ public class OfertaService {
     @Transactional
     public OfertaResponse actualizar(Long id, OfertaRequest datos) {
         Oferta oferta = buscarEntidad(id);
+        if (oferta.getEstado() == EstadoOferta.CERRADA) {
+            throw new ReglaNegocioException("No se puede editar una oferta cerrada.");
+        }
         copiarDatos(datos, oferta);
         return OfertaResponse.desde(oferta);
     }
@@ -58,7 +63,10 @@ public class OfertaService {
     @Transactional
     public OfertaResponse publicar(Long id) {
         Oferta oferta = buscarEntidad(id);
-        oferta.setPublicada(true);
+        if (oferta.getEstado() == EstadoOferta.CERRADA) {
+            throw new ReglaNegocioException("No se puede publicar una oferta cerrada.");
+        }
+        oferta.setEstado(EstadoOferta.PUBLICADA);
         if (oferta.getFechaPublicacion() == null) {
             oferta.setFechaPublicacion(LocalDate.now());
         }
@@ -68,7 +76,25 @@ public class OfertaService {
     @Transactional
     public OfertaResponse despublicar(Long id) {
         Oferta oferta = buscarEntidad(id);
-        oferta.setPublicada(false);
+        if (oferta.getEstado() != EstadoOferta.PUBLICADA) {
+            throw new ReglaNegocioException("Solo se puede despublicar una oferta publicada.");
+        }
+        oferta.setEstado(EstadoOferta.DESPUBLICADA);
+        return OfertaResponse.desde(oferta);
+    }
+
+    @Transactional
+    public OfertaResponse cerrar(Long id, MotivoCierreOferta motivo) {
+        Oferta oferta = buscarEntidad(id);
+        if (oferta.getEstado() != EstadoOferta.DESPUBLICADA) {
+            throw new ReglaNegocioException("Despublica la oferta antes de cerrarla.");
+        }
+        if (motivo == null) {
+            throw new DatoInvalidoException("Selecciona un motivo de cierre.");
+        }
+        oferta.setEstado(EstadoOferta.CERRADA);
+        oferta.setFechaCierre(LocalDate.now());
+        oferta.setMotivoCierre(motivo);
         return OfertaResponse.desde(oferta);
     }
 

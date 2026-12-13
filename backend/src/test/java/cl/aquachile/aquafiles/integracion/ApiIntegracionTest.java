@@ -221,6 +221,29 @@ class ApiIntegracionTest {
     }
 
     @Test
+    void ofertaCerradaRegistraMotivoYRechazaNuevasPostulaciones() throws Exception {
+        String analista = token("analista");
+        long id = crearOferta(analista, "Operario de Centro Cerrado", "Operaciones");
+
+        conToken(patch(API + "/ofertas/" + id + "/publicar"), analista)
+                .andExpect(jsonPath("$.estado").value("PUBLICADA"));
+        conToken(patch(API + "/ofertas/" + id + "/despublicar"), analista)
+                .andExpect(jsonPath("$.estado").value("DESPUBLICADA"));
+        conToken(patch(API + "/ofertas/" + id + "/cerrar").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"motivo\":\"FALTA_CUPOS\"}"), analista)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CERRADA"))
+                .andExpect(jsonPath("$.fechaCierre").value(LocalDate.now().toString()))
+                .andExpect(jsonPath("$.motivoCierre").value("FALTA_CUPOS"));
+
+        mvc.perform(post(API + "/postulaciones").contentType(MediaType.APPLICATION_JSON)
+                        .content(postulacion("Ana Cerrada", "15.678.432-K", id)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensaje").value(containsString("cerrada")));
+        mvc.perform(get(API + "/portal/ofertas/" + id)).andExpect(status().isNotFound());
+    }
+
+    @Test
     void laOfertaValidaSusCampos() throws Exception {
         String analista = token("analista");
         conToken(post(API + "/ofertas").contentType(MediaType.APPLICATION_JSON).content("{\"cargo\":\"X\"}"), analista)
@@ -336,6 +359,58 @@ class ApiIntegracionTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.porEstado.FINALIZADO").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
                 .andExpect(jsonPath("$.porFamilia.Producción").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)));
+    }
+
+    @Test
+    void anotacionesRequierenAutorizacionYSoloElAnalistaOEvaluadorAsignadoDescarga() throws Exception {
+        String analista = token("analista");
+        String evaluador = token("evaluador");
+        String evaluadora = token("evaluadora");
+        String datos = """
+                {"nombre":"María Anotaciones","rut":"19.876.543-0","correo":"maria@correo.cl","telefono":"+56 9 3333 4444",
+                 "cargo":"Técnica Acuícola","familia":"Operaciones","ubicacion":"Puerto Montt","centroCosto":"Cultivo"}
+                """;
+        JsonNode creado = leer(conToken(post(API + "/candidatos").contentType(MediaType.APPLICATION_JSON)
+                .content(datos), analista).andExpect(status().isCreated()));
+        long candidatoId = creado.get("id").asLong();
+        conToken(patch(API + "/candidatos/" + candidatoId + "/aprobar"), analista)
+                .andExpect(status().isOk());
+        conToken(patch(API + "/candidatos/" + candidatoId + "/derivar").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"responsable\":\"Luis Herrera\"}"), analista)
+                .andExpect(status().isOk());
+
+        MockMultipartFile transcripcion = new MockMultipartFile(
+                "archivo", "entrevista.txt", "text/plain", "transcripción autorizada".getBytes());
+        mvc.perform(multipart(API + "/candidatos/" + candidatoId + "/archivos/anotaciones")
+                        .file(transcripcion).param("autorizado", "true"))
+                .andExpect(status().isUnauthorized());
+        conToken(multipart(API + "/candidatos/" + candidatoId + "/archivos/anotaciones")
+                        .file(transcripcion).param("autorizado", "true"), analista)
+                .andExpect(status().isForbidden());
+        conToken(multipart(API + "/candidatos/" + candidatoId + "/archivos/anotaciones")
+                        .file(transcripcion).param("autorizado", "false"), evaluador)
+                .andExpect(status().isBadRequest());
+        conToken(multipart(API + "/candidatos/" + candidatoId + "/archivos/anotaciones")
+                        .file(new MockMultipartFile("archivo", "entrevista.doc", "application/msword",
+                                "transcripción".getBytes()))
+                        .param("autorizado", "true"), evaluador)
+                .andExpect(status().isBadRequest());
+
+        JsonNode anotaciones = leer(conToken(
+                multipart(API + "/candidatos/" + candidatoId + "/archivos/anotaciones")
+                        .file(transcripcion).param("autorizado", "true"), evaluador)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.categoria").value("ANOTACIONES"))
+                .andExpect(jsonPath("$.autorizacionRegistrada").value(true)));
+        long archivoId = anotaciones.get("id").asLong();
+
+        conToken(get(API + "/archivos/" + archivoId + "/descargar"), evaluador)
+                .andExpect(status().isOk())
+                .andExpect(content().bytes("transcripción autorizada".getBytes()));
+        conToken(get(API + "/archivos/" + archivoId + "/descargar"), evaluadora)
+                .andExpect(status().isForbidden());
+        conToken(get(API + "/archivos/" + archivoId + "/descargar"), analista)
+                .andExpect(status().isOk());
     }
 
     @Test

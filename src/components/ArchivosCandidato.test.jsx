@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { guardarSesion } from '../services/sesion'
@@ -46,5 +46,49 @@ describe('ArchivosCandidato', () => {
     fetchFalso.mockRejectedValueOnce(new Error('red'))
     await usuario.click(screen.getByRole('button', { name: /descargar/i }))
     expect(await screen.findByText(/no se pudo conectar/i)).toBeInTheDocument()
+  })
+
+  it('exige autorización y guarda las anotaciones en la carpeta', async () => {
+    const usuario = userEvent.setup()
+    guardarSesion({ token: 'token-de-prueba', rol: 'evaluador' })
+    const fetchFalso = simularApi({
+      'GET /candidatos/5/archivos': { cuerpo: [] },
+      'POST /candidatos/5/archivos/anotaciones': (opciones) => ({
+        status: 201,
+        cuerpo: {
+          id: 11,
+          candidatoId: 5,
+          nombreOriginal: opciones.body.get('archivo').name,
+          categoria: 'ANOTACIONES',
+          autorizacionRegistrada: opciones.body.get('autorizado') === 'true',
+          carpeta: 'tomas-fuentes-5',
+        },
+      }),
+    })
+    render(
+      <ArchivosCandidato
+        candidatoId={5}
+        nombreCv="cv_tomas.pdf"
+        permitirSubirAnotaciones
+      />,
+    )
+
+    const archivo = new File(['entrevista'], 'transcripcion.txt', { type: 'text/plain' })
+    await usuario.upload(screen.getByLabelText(/subir anotaciones/i), archivo)
+    const formulario = screen.getByLabelText(/transcripcion.txt/i).closest('form')
+    expect(screen.getByRole('button', { name: 'Guardar anotaciones' })).toBeDisabled()
+
+    const autorizacion = screen.getByRole('checkbox', { name: /candidato autorizó/i })
+    await usuario.click(autorizacion)
+    expect(autorizacion).toBeChecked()
+    expect(screen.getByLabelText(/transcripcion.txt/i).files).toHaveLength(1)
+    fireEvent.submit(formulario)
+
+    expect(fetchFalso.mock.calls.some(([url]) => url.endsWith('/archivos/anotaciones'))).toBe(true)
+    expect(await screen.findByText(/anotaciones guardadas/i)).toBeInTheDocument()
+    expect(screen.getByText('transcripcion.txt', { selector: 'strong' })).toBeInTheDocument()
+    expect(screen.getByText(/autorización registrada/i)).toBeInTheDocument()
+    const envio = fetchFalso.mock.calls.find(([url]) => url.endsWith('/archivos/anotaciones'))
+    expect(envio[1].body.get('autorizado')).toBe('true')
   })
 })

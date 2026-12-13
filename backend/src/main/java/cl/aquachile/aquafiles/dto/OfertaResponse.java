@@ -3,6 +3,8 @@ package cl.aquachile.aquafiles.dto;
 import java.time.LocalDate;
 
 import cl.aquachile.aquafiles.entity.Modalidad;
+import cl.aquachile.aquafiles.entity.EstadoOferta;
+import cl.aquachile.aquafiles.entity.MotivoCierreOferta;
 import cl.aquachile.aquafiles.entity.Oferta;
 
 public record OfertaResponse(
@@ -20,7 +22,10 @@ public record OfertaResponse(
         Integer sueldoMinimo,
         Integer sueldoMaximo,
         boolean publicada,
-        LocalDate fechaPublicacion) {
+        EstadoOferta estado,
+        LocalDate fechaPublicacion,
+        LocalDate fechaCierre,
+        MotivoCierreOferta motivoCierre) {
 
     public static OfertaResponse desde(Oferta oferta) {
         return new OfertaResponse(
@@ -38,6 +43,9 @@ public record OfertaResponse(
                 oferta.getSueldoMinimo(),
                 oferta.getSueldoMaximo(),
                 oferta.isPublicada(),
-                oferta.getFechaPublicacion());
+                oferta.getEstado(),
+                oferta.getFechaPublicacion(),
+                oferta.getFechaCierre(),
+                oferta.getMotivoCierre());
     }
 }

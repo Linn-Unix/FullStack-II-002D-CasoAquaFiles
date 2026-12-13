@@ -49,7 +49,12 @@ function FichaPsicologo({ candidato, actualizarCandidato }) {
       <EstadoBadge estado={candidato.estado} />
       <hr />
       {/* En la API, "id" es el de la evaluación; el del candidato viene en "candidatoId". */}
-      <ArchivosCandidato key={candidato.id} candidatoId={candidato.candidatoId ?? candidato.id} nombreCv={candidato.nombreCv} />
+      <ArchivosCandidato
+        key={candidato.id}
+        candidatoId={candidato.candidatoId ?? candidato.id}
+        nombreCv={candidato.nombreCv}
+        permitirSubirAnotaciones={!finalizado}
+      />
 
       {/* Observaciones del supervisor: el psicólogo solo puede leerlas. */}
       <div className="stage-note">

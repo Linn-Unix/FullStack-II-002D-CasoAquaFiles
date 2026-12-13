@@ -74,6 +74,7 @@ function DetalleOfertaPage({ modoOscuro, alCambiarTema }) {
               <li className="list-inline-item"><i className="bi bi-cash-coin" /> {formatearSueldo(oferta.sueldoMinimo, oferta.sueldoMaximo)}</li>
               <li className="list-inline-item"><i className="bi bi-people" /> {oferta.cupos} cupo(s)</li>
               <li className="list-inline-item"><i className="bi bi-calendar-event" /> Publicada el {formatearFecha(oferta.fechaPublicacion)}</li>
+              {oferta.fechaCierre && <li className="list-inline-item"><i className="bi bi-calendar-x" /> Cierra el {formatearFecha(oferta.fechaCierre)}</li>}
             </ul>
             <h2 className="h5">Descripción</h2>
             <p>{oferta.descripcion}</p>

@@ -38,7 +38,7 @@ flowchart LR
 
 - **Frontend:** SPA en React. Llama a la API con `fetch` (`src/services/api.js`), que agrega el token, traduce los errores HTTP a mensajes en español y borra la sesión ante un 401.
 - **Backend:** monolito en capas `controller → service → repository → entity`. Toda la lógica de negocio (transiciones de estado, reglas de ofertas, validación de archivos) está en los servicios.
-- **Base de datos:** MySQL, versionada con migraciones Flyway (`V1` a `V8`).
+- **Base de datos:** MySQL, versionada con migraciones Flyway (`V1` a `V8` y `V12` en esta rama).
 
 ## 2. Tecnologías
 
@@ -76,7 +76,10 @@ erDiagram
         int sueldo_minimo
         int sueldo_maximo
         boolean publicada
+        varchar estado "BORRADOR | PUBLICADA | DESPUBLICADA | CERRADA"
         date fecha_publicacion
+        date fecha_cierre
+        varchar motivo_cierre
     }
     CANDIDATOS {
         bigint id PK
@@ -99,12 +102,13 @@ erDiagram
     ARCHIVOS {
         bigint id PK
         bigint candidato_id FK
-        varchar categoria "CV | INFORME"
+        varchar categoria "CV | INFORME | ANOTACIONES"
         varchar nombre_original
         varchar nombre_almacenado "carpeta/uuid.ext"
         varchar tipo_contenido
         bigint tamano
         datetime fecha_carga
+        boolean autorizacion_registrada
     }
     EVALUACIONES {
         bigint id PK
@@ -154,8 +158,9 @@ erDiagram
 | V6 | Tabla `ofertas` y `candidatos.oferta_id` |
 | V7 | Tabla e índice de `notificaciones` |
 | V8 | Correo único para usuarios internos |
+| V12 | Categoría de anotaciones con autorización y estado/cierre de ofertas |
 
-> Una migración ya aplicada **no se modifica**: Flyway valida su checksum. Los cambios nuevos van en `V7`, `V8`, etc.
+> Una migración ya aplicada **no se modifica**: Flyway valida su checksum. Coordina el siguiente número reservado antes de agregar una migración nueva.
 
 ## 4. API REST y Swagger
 
@@ -177,13 +182,15 @@ erDiagram
 | GET, POST | `/ofertas` | Analista | Listar y crear ofertas |
 | GET, PUT, DELETE | `/ofertas/{id}` | Analista | Ver, editar y eliminar (si no tiene postulaciones) |
 | PATCH | `/ofertas/{id}/publicar` · `/despublicar` | Analista | Publicar o quitar del portal |
+| PATCH | `/ofertas/{id}/cerrar` | Analista | Cierra una oferta despublicada con un motivo |
 | GET, POST | `/candidatos` | Analista | Listar con filtros y crear |
 | GET, PUT | `/candidatos/{id}` | Analista | Ver y editar |
 | PATCH | `/candidatos/{id}/aprobar` · `/rechazar` | Analista | Etapa técnica |
 | PATCH | `/candidatos/{id}/derivar` | Analista | Deriva con `{"responsable": "..."}` |
 | PATCH | `/candidatos/{id}/agendar` · `/finalizar` | Evaluador | Cambios de estado del evaluador |
 | GET | `/candidatos/{id}/archivos` | Analista y evaluador | Lista el CV y el informe |
-| GET | `/archivos/{id}/descargar` | Analista y evaluador | Descarga el archivo |
+| POST | `/candidatos/{id}/archivos/anotaciones` | Evaluador asignado | Sube anotaciones PDF, DOCX o TXT y registra autorización |
+| GET | `/archivos/{id}/descargar` | Analista y evaluador | Descarga el archivo; las anotaciones solo las descarga el analista o el evaluador asignado |
 | DELETE | `/archivos/{id}` | Analista | Elimina un archivo |
 | GET | `/evaluaciones` · `/evaluaciones/{id}` | Evaluador | Solicitudes de evaluación |
 | PUT | `/evaluaciones/{id}` | Evaluador | Fecha, resultado y observaciones |
@@ -207,7 +214,7 @@ erDiagram
 | 403 | El rol no tiene permiso para esa ruta |
 | 404 | El recurso no existe (o la oferta no está publicada, para el portal) |
 | 503 | El apoyo de IA no está configurado, se alcanzó el límite del plan gratuito o la IA no respondió (el resto del sistema sigue funcionando) |
-| 409 | Regla de negocio: RUT duplicado, cambio de estado no permitido, segundo CV, eliminar una oferta con postulaciones |
+| 409 | Regla de negocio: RUT duplicado, cambio de estado no permitido, segundo CV, oferta cerrada o eliminar una oferta con postulaciones |
 
 **Correo con Resend.** `NotificacionService` envía avisos al postulante al recibir una postulación, al evaluador cuando se le asigna un caso y al postulante al agendar/reprogramar una entrevista o cerrar el proceso. También avisa al analista cuando llega una postulación. Cada intento registra destinatario, evento, estado, identificador de Resend o detalle de error. Una falla HTTP, de conexión o de configuración se registra como `ERROR` y no interrumpe el flujo principal; las plantillas no adjuntan el CV. El dashboard del analista consulta solo los 100 registros más recientes.
 
@@ -241,6 +248,8 @@ stateDiagram-v2
     FINALIZADO --> [*]
 ```
 
+Las ofertas tienen un ciclo separado: `BORRADOR → PUBLICADA ↔ DESPUBLICADA → CERRADA`. Para cerrar una oferta primero debe estar despublicada y se registra el motivo y la fecha efectiva del cierre. Una oferta cerrada no vuelve a publicarse ni acepta nuevas postulaciones.
+
 `CandidatoService.transicionPermitida` rechaza con 409 cualquier salto que no esté en el diagrama. Para el dashboard, los estados se agrupan en los tres de referencia del caso:
 
 | Etapa | Estados |
@@ -260,6 +269,7 @@ Al confirmar la postulación, el frontend registra la postulación y luego sube 
 3. Guarda el archivo con un nombre aleatorio (UUID) para que no se repita ni revele datos: `uploads/maria-jose-nunez-1/14114f39-….pdf`.
 4. Registra el archivo en la tabla `archivos`, ligado al candidato y, por medio de él, a la oferta.
 5. El informe psicolaboral se guarda en la misma carpeta, con categoría `INFORME`.
+6. El evaluador asignado puede guardar una transcripción como `ANOTACIONES` (PDF, DOCX o TXT) después de registrar la autorización del candidato. La autorización queda asociada al archivo; su descarga se limita al analista y al evaluador asignado.
 
 **Privacidad y acceso:**
 
@@ -396,6 +406,7 @@ Si no se dispone de backend público, la demostración se hace en local y se jus
 | CORS limitado a `CORS_ORIGENES` | Solo el frontend propio puede llamar a la API desde el navegador |
 | Validación de **tipo y tamaño** de archivo en el backend | No se confía en la validación del navegador |
 | Un solo CV por postulación pública | Evita que se reemplace el CV de otra persona |
+| Autorización registrada para anotaciones y permisos del evaluador asignado | Protege la información de entrevistas y deja constancia del consentimiento |
 | CV en carpeta privada con nombre UUID | Los archivos no son públicos ni adivinables |
 | El postulante ve solo **estados generales** | No se exponen decisiones ni observaciones internas |
 | Secretos solo en variables de entorno | El repositorio no contiene claves ni `.env` |
