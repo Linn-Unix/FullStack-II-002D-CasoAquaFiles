@@ -3,6 +3,33 @@ import { descargarArchivo, listarArchivos, subirAnotaciones } from '../services/
 import { leerSesion } from '../services/sesion'
 import ArchivoFila from './ArchivoFila'
 
+// Borrador de las notas que el evaluador escribe durante la entrevista. Se guarda en el navegador
+// para no perderlo si la página se recarga; al guardar en la carpeta del candidato se borra.
+const claveBorrador = (candidatoId) => `aquafiles-notas-entrevista-${candidatoId}`
+
+function leerBorrador(candidatoId) {
+  try {
+    return localStorage.getItem(claveBorrador(candidatoId)) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function escribirBorrador(candidatoId, texto) {
+  try {
+    if (texto) localStorage.setItem(claveBorrador(candidatoId), texto)
+    else localStorage.removeItem(claveBorrador(candidatoId))
+  } catch {
+    // Sin almacenamiento del navegador las notas siguen en pantalla hasta guardarlas.
+  }
+}
+
+// Las notas escritas en vivo se guardan como un archivo .txt con la fecha y hora de la entrevista.
+export function notasComoArchivo(texto, fecha = new Date()) {
+  const marca = fecha.toISOString().slice(0, 16).replace('T', '_').replace(':', '-')
+  return new File([texto], `notas-entrevista-${marca}.txt`, { type: 'text/plain' })
+}
+
 // Archivos privados de un candidato, con la carpeta donde quedaron y un botón para descargarlos.
 // Sin sesión (modo demostración) solo muestra el nombre del CV.
 function ArchivosCandidato({ candidatoId, nombreCv, permitirSubirAnotaciones = false }) {
@@ -13,6 +40,7 @@ function ArchivosCandidato({ candidatoId, nombreCv, permitirSubirAnotaciones = f
   const [autorizado, setAutorizado] = useState(false)
   const [anotaciones, setAnotaciones] = useState(null)
   const [subiendo, setSubiendo] = useState(false)
+  const [notas, setNotas] = useState(() => leerBorrador(candidatoId))
 
   useEffect(() => {
     if (!conSesion) return
@@ -36,15 +64,22 @@ function ArchivosCandidato({ candidatoId, nombreCv, permitirSubirAnotaciones = f
 
   async function guardarAnotaciones(evento) {
     evento.preventDefault()
-    if (!anotaciones || !autorizado) return
+    const textoNotas = notas.trim()
+    const archivoAEnviar = anotaciones ?? (textoNotas ? notasComoArchivo(textoNotas) : null)
+    if (!archivoAEnviar || !autorizado) return
 
     setError('')
     setAviso('')
     setSubiendo(true)
     try {
-      const archivo = await subirAnotaciones(candidatoId, anotaciones, autorizado)
+      const archivo = await subirAnotaciones(candidatoId, archivoAEnviar, autorizado)
       setArchivos((actuales) => [archivo, ...actuales])
-      setAnotaciones(null)
+      if (anotaciones) {
+        setAnotaciones(null)
+      } else {
+        setNotas('')
+        escribirBorrador(candidatoId, '')
+      }
       setAviso('Anotaciones guardadas en la carpeta del candidato.')
     } catch (errorApi) {
       setError(errorApi.message)
@@ -98,6 +133,25 @@ function ArchivosCandidato({ candidatoId, nombreCv, permitirSubirAnotaciones = f
             />
             <span className="form-check-label">Confirmo que el candidato autorizó registrar la transcripción de la entrevista.</span>
           </label>
+          <label className="form-label small fw-semibold mb-1" htmlFor={`notas-entrevista-${candidatoId}`}>
+            Notas durante la entrevista
+          </label>
+          <textarea
+            id={`notas-entrevista-${candidatoId}`}
+            className="form-control form-control-sm mb-1"
+            rows={5}
+            maxLength={20000}
+            placeholder="Escribe aquí mientras entrevistas. El borrador se conserva aunque recargues la página."
+            value={notas}
+            disabled={Boolean(anotaciones)}
+            onChange={(evento) => {
+              setNotas(evento.target.value)
+              escribirBorrador(candidatoId, evento.target.value)
+            }}
+          />
+          <small className="d-block text-muted mb-2">
+            Al guardar, las notas quedan como archivo .txt en la carpeta privada del candidato. También puedes subir un archivo:
+          </small>
           <label className="upload-field">
             <i className="bi bi-file-earmark-arrow-up" />{' '}
             {anotaciones ? anotaciones.name : 'Subir anotaciones (PDF, DOCX o TXT)'}
@@ -105,10 +159,13 @@ function ArchivosCandidato({ candidatoId, nombreCv, permitirSubirAnotaciones = f
               type="file"
               accept=".pdf,.docx,.txt"
               onChange={(evento) => setAnotaciones(evento.target.files?.[0] ?? null)}
-              required
             />
           </label>
-          <button className="btn btn-outline-secondary btn-sm mt-2" type="submit" disabled={!autorizado || !anotaciones || subiendo}>
+          <button
+            className="btn btn-outline-secondary btn-sm mt-2"
+            type="submit"
+            disabled={!autorizado || (!anotaciones && !notas.trim()) || subiendo}
+          >
             {subiendo ? 'Subiendo...' : 'Guardar anotaciones'}
           </button>
         </form>
