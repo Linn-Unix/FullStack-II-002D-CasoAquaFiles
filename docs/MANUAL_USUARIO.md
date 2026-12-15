@@ -139,7 +139,39 @@ Al seleccionar una fila se abre la ficha del candidato. Desde ahí puedes:
 
 ![Ficha del candidato con CV](manual/09_ficha_candidato_cv.png)
 
-### 5.3 Apoyo de IA (Groq)
+### 5.3 Tablero Kanban
+
+En **Reclutamiento**, la pestaña **Kanban** muestra todas las solicitudes en tres columnas, las mismas etapas que usa el dashboard:
+
+| Columna | Qué candidatos están ahí |
+| :--- | :--- |
+| **Pendiente** | En revisión técnica, todavía sin decisión |
+| **En proceso** | Aprobados, derivados al evaluador o con entrevista agendada |
+| **Finalizada** | Proceso finalizado o postulación rechazada |
+
+Cada tarjeta muestra el **nombre**, el **cargo**, el **responsable** y **cuántos días lleva en su estado actual**. Desde la tarjeta puedes avanzar el proceso sin abrir la ficha:
+
+- En **Pendiente**: **Aprobar** o **Rechazar**. Al rechazar, el postulante recibe un correo respetuoso que no revela detalles de la evaluación.
+- En **En proceso**, si el candidato está aprobado: elige el **Evaluador responsable** y presiona **Derivar al evaluador**. El botón solo se habilita cuando hay un responsable elegido.
+
+![Tablero Kanban](manual/21_kanban.png)
+
+Los cambios quedan guardados en el servidor y la tarjeta pasa a su nueva columna. El sistema respeta el orden del proceso: si un cambio no está permitido (por ejemplo, saltarse una etapa), la tarjeta no se mueve y aparece un aviso. La entrevista, el informe y el cierre los registra el **evaluador** desde su propio panel.
+
+### 5.4 Bitácora del candidato
+
+En la ficha del candidato, la pestaña **Bitácora** muestra el historial del proceso, del más reciente al más antiguo. Cada registro indica:
+
+- la **acción** (cambio de estado o derivación);
+- el **estado anterior y el nuevo**;
+- el **responsable asignado**, cuando corresponde;
+- **quién** hizo el cambio y **cuándo**.
+
+![Bitácora del candidato](manual/22_bitacora.png)
+
+La bitácora se escribe sola con cada acción del analista o del evaluador y **no se puede editar**: sirve para saber quién hizo qué y cuándo, y para revisar los plazos de cada caso.
+
+### 5.5 Apoyo de IA (Groq)
 
 En la ficha del candidato, **Analizar CV con IA** le pide a la IA una sugerencia:
 
@@ -153,7 +185,7 @@ En la ficha del candidato, **Analizar CV con IA** le pide a la IA una sugerencia
 
 > ⚠️ La IA **no decide**: no aprueba, rechaza ni deriva. Es una ayuda que puede equivocarse; siempre revisa el CV y toma la decisión con los botones de la ficha. A la IA se le envía el texto del CV **sin nombre, RUT, correo ni teléfono**. Solo se lee el texto de CV en PDF.
 
-### 5.4 Ofertas laborales
+### 5.6 Ofertas laborales
 
 En **Ofertas** se administran las ofertas del portal:
 
@@ -172,7 +204,7 @@ Cada oferta registra: cargo, categoría, ubicación, modalidad, cupos, sueldo m�
 
 ![Formulario de nueva oferta](manual/11_nueva_oferta.png)
 
-### 5.5 Dashboard
+### 5.7 Dashboard
 
 Resume el proceso con los estados de referencia **Pendiente**, **En proceso** y **Finalizada**, la cantidad por familia de cargo y por ubicación, los tiempos promedio y el responsable de cada solicitud.
 
