@@ -28,7 +28,7 @@ La pauta de la EFT recoge las recomendaciones de AquaChile en las presentaciones
 | **Seguimiento de jefatura** | Panel de jefatura con postulaciones, pendientes, en proceso, entrevistas agendadas, finalizadas, carga por responsable, casos atrasados, gráficos y filtros | Aolani Caiguan | PR #70 · `PanelJefaturaServiceTest`, `JefaturaPage.test.jsx` · [Manual §7](MANUAL_USUARIO.md#7-jefatura) |
 | **Notificaciones** | Correos con Resend: confirmación al postulante, aviso al analista, asignación al evaluador, entrevista agendada o reprogramada y cierre, con registro de cada envío | Felipe Barra | PR #68 · `ClienteResendTest`, `NotificacionServiceTest` |
 | | Correos respetuosos de **rechazo** y de **avance** | Aolani Caiguan | PR #81 · `NotificacionServiceTest` |
-| | **Destinatario de prueba autorizado** (`RESEND_DESTINATARIO_PRUEBAS`): en la demostración todos los correos van a una casilla del equipo y no a las direcciones `@aquachile.cl` ficticias | Aolani Caiguan | Este PR · `NotificacionServiceTest.enModoPruebaEnviaTodoALaCasillaAutorizadaYConservaElDestinatarioOriginal` |
+| | **Destinatario de prueba autorizado** (`RESEND_DESTINATARIO_PRUEBAS`): en la demostración todos los correos van a una casilla del equipo y no a las direcciones `@aquachile.cl` ficticias | Aolani Caiguan | PR #83 · `NotificacionServiceTest.enModoPruebaEnviaTodoALaCasillaAutorizadaYConservaElDestinatarioOriginal` |
 | **Privacidad** | CV persistentes y privados en el despliegue (ver §1); autorización registrada para las transcripciones; los correos no adjuntan el CV; la IA recibe el CV anonimizado | Aolani Caiguan · Renata Orellana | PR #79, #75 y #68 · [ERS §4](ERS.md#4-requisitos-no-funcionales) |
 | **Explicación técnica** | Especificación de requisitos (ERS) con trazabilidad a la pauta; documento técnico con roles, permisos, reservas, jefatura, bitácora y almacenamiento; manual con capturas de cada rol | Aolani Caiguan | PR #78 y #80 · [ERS](ERS.md) · [Documento técnico](DOCUMENTO_TECNICO.md) · [Manual](MANUAL_USUARIO.md) |
 
@@ -62,9 +62,9 @@ Brechas encontradas al revisar el proyecto contra la pauta de la EFT.
 | :--- | :--- | :--- | :--- | :--- |
 | 7. Comunicar con respeto el avance, rechazo o cierre | Rechazar o mover una tarjeta en el Kanban no enviaba correo al postulante | Correos `POSTULACION_RECHAZADA` y `AVANCE_PROCESO`; el cierre desde la ficha también avisa | Aolani Caiguan | PR #81 · `CandidatoServiceEstadosTest`, `NotificacionServiceTest`, `ApiIntegracionTest.elAnalistaCreaEditaYRechazaCandidatos` |
 | 4. Anotaciones o transcripción de la entrevista en tiempo real | Solo se podía subir un archivo después de la entrevista | Campo **Notas durante la entrevista** con borrador automático; se guarda como `.txt` en la carpeta privada | Aolani Caiguan | PR #81 · `ArchivosCandidato.test.jsx` |
-| 5. Destinatarios de prueba autorizados | Los avisos internos iban a correos `@aquachile.cl` ficticios de un dominio real | `RESEND_DESTINATARIO_PRUEBAS` envía todo a una casilla autorizada del equipo | Aolani Caiguan | Este PR · `NotificacionServiceTest` |
-| Entregables · Manual de usuario | El manual no explicaba el tablero Kanban ni la bitácora | Secciones 5.3 y 5.4 con capturas | Aolani Caiguan | Este PR · [Manual §5.3](MANUAL_USUARIO.md#53-tablero-kanban) |
-| 12. Informe de pruebas reproducible | Las cifras del README, el informe y las evidencias quedaban desactualizadas con cada cambio | Cifras y evidencias regeneradas con la ejecución actual | Aolani Caiguan | PR #81 y este PR · `docs/evidencias/*.txt` |
+| 5. Destinatarios de prueba autorizados | Los avisos internos iban a correos `@aquachile.cl` ficticios de un dominio real | `RESEND_DESTINATARIO_PRUEBAS` envía todo a una casilla autorizada del equipo | Aolani Caiguan | PR #83 · `NotificacionServiceTest` |
+| Entregables · Manual de usuario | El manual no explicaba el tablero Kanban ni la bitácora | Secciones 5.3 y 5.4 con capturas | Aolani Caiguan | PR #83 · [Manual §5.3](MANUAL_USUARIO.md#53-tablero-kanban) |
+| 12. Informe de pruebas reproducible | Las cifras del README, el informe y las evidencias quedaban desactualizadas con cada cambio | Cifras y evidencias regeneradas con la ejecución actual | Aolani Caiguan | PR #81 y #83 · `docs/evidencias/*.txt` |
 
 ## 5. Evaluación Parcial 2 (EA2)
 
