@@ -39,7 +39,7 @@ flowchart LR
 
 - **Frontend:** SPA en React. Llama a la API con `fetch` (`src/services/api.js`), que agrega el token, traduce los errores HTTP a mensajes en español y borra la sesión ante un 401.
 - **Backend:** monolito en capas `controller → service → repository → entity`. Toda la lógica de negocio (transiciones de estado, reglas de ofertas, validación de archivos) está en los servicios.
-- **Base de datos:** MySQL, versionada con migraciones Flyway (`V1` a `V12`; el número `V9` quedó reservado y no se usó).
+- **Base de datos:** MySQL, versionada con migraciones Flyway (`V1` a `V13`; el número `V9` quedó reservado y no se usó).
 
 ## 2. Tecnologías
 
@@ -223,7 +223,7 @@ erDiagram
 | PATCH | `/candidatos/{id}/agendar` · `/finalizar` | Evaluador | Cambios de estado del evaluador |
 | GET | `/candidatos/{id}/bitacora` | Analista | Historial de acciones del candidato |
 | GET | `/candidatos/{id}/archivos` | Analista y evaluador | Lista el CV y el informe |
-| POST | `/candidatos/{id}/archivos/anotaciones` | Evaluador asignado | Sube anotaciones PDF, DOCX o TXT y registra autorización |
+| POST | `/candidatos/{id}/archivos/anotaciones` | Evaluador asignado | Sube anotaciones PDF, DOCX o TXT y registra autorización. Las notas escritas en vivo en la ficha se envían como un `.txt` por este mismo endpoint |
 | GET | `/archivos/{id}/descargar` | Analista y evaluador | Descarga el archivo; las anotaciones solo las descarga el analista o el evaluador asignado |
 | DELETE | `/archivos/{id}` | Analista | Elimina un archivo |
 | GET | `/evaluaciones` · `/evaluaciones/{id}` | Evaluador | Solicitudes de evaluación |
@@ -254,7 +254,7 @@ erDiagram
 | 503 | El apoyo de IA no está configurado, se alcanzó el límite del plan gratuito o la IA no respondió (el resto del sistema sigue funcionando) |
 | 409 | Regla de negocio: RUT duplicado, cambio de estado no permitido, segundo CV, oferta cerrada, eliminar una oferta con postulaciones, agendar sin derivación o crear una segunda reserva |
 
-**Correo con Resend.** `NotificacionService` envía avisos al postulante al recibir una postulación, al evaluador cuando se le asigna un caso y al postulante al agendar/reprogramar una entrevista o cerrar el proceso. También avisa al analista cuando llega una postulación. Cada intento registra destinatario, evento, estado, identificador de Resend o detalle de error. Una falla HTTP, de conexión o de configuración se registra como `ERROR` y no interrumpe el flujo principal; las plantillas no adjuntan el CV. El dashboard del analista consulta solo los 100 registros más recientes.
+**Correo con Resend.** `NotificacionService` envía avisos al postulante al recibir una postulación, al evaluador cuando se le asigna un caso y al postulante al agendar/reprogramar una entrevista o cerrar el proceso. Los cambios de estado hechos desde la ficha o el tablero Kanban también avisan al postulante: el **rechazo** (`POSTULACION_RECHAZADA`, con un mensaje respetuoso que agradece la postulación y no expone detalles de la evaluación), el **avance a entrevista** (`AVANCE_PROCESO`) y el **cierre** (`PROCESO_CERRADO`). Aprobar y derivar son etapas internas y no generan correo, porque el postulante sigue viendo «En revisión técnica». También avisa al analista cuando llega una postulación. Cada intento registra destinatario, evento, estado, identificador de Resend o detalle de error. Una falla HTTP, de conexión o de configuración se registra como `ERROR` y no interrumpe el flujo principal; las plantillas no adjuntan el CV. El dashboard del analista consulta solo los 100 registros más recientes.
 
 ## 5. Autenticación JWT, sesión y permisos
 

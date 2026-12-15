@@ -176,7 +176,7 @@ Cada oferta registra: cargo, categoría, ubicación, modalidad, cupos, sueldo m�
 
 Resume el proceso con los estados de referencia **Pendiente**, **En proceso** y **Finalizada**, la cantidad por familia de cargo y por ubicación, los tiempos promedio y el responsable de cada solicitud.
 
-También muestra el **historial de las últimas 100 notificaciones**, con fecha, destinatario, evento y resultado. Si un correo no pudo enviarse, aparece como **Error** con el detalle disponible; esto no detiene la postulación ni el avance del proceso. Los correos se habilitan cuando el backend tiene configurados Resend y un remitente verificado. El CV nunca se adjunta a estos mensajes.
+También muestra el **historial de las últimas 100 notificaciones**, con fecha, destinatario, evento y resultado. Si un correo no pudo enviarse, aparece como **Error** con el detalle disponible; esto no detiene la postulación ni el avance del proceso. El postulante recibe correo cuando se recibe su postulación, cuando avanza a entrevista, cuando se agenda o reprograma la entrevista, cuando el proceso se cierra y, si no continúa, un mensaje respetuoso de rechazo. Los correos se habilitan cuando el backend tiene configurados Resend y un remitente verificado. El CV nunca se adjunta a estos mensajes.
 
 ![Dashboard](manual/12_dashboard.png)
 
@@ -249,7 +249,7 @@ Al iniciar sesión con `jefatura` llega al **Panel de jefatura**:
 
 **¿Qué archivos acepta el CV?** PDF, DOC o DOCX de hasta 5 MB.
 
-**¿Cómo se suben anotaciones de entrevista?** El evaluador asignado debe registrar la autorización del candidato y subir un archivo PDF, DOCX o TXT desde su ficha.
+**¿Cómo se registran las anotaciones de entrevista?** El evaluador asignado marca la autorización del candidato y tiene dos opciones en la ficha: escribir en **Notas durante la entrevista** mientras entrevista (el borrador se conserva aunque recargue la página) o subir un archivo PDF, DOCX o TXT. Al presionar **Guardar anotaciones**, las notas quedan como archivo `.txt` en la carpeta privada del candidato.
 
 **¿Por qué no puedo postular a una oferta?** Solo se puede postular a una oferta publicada. Las ofertas cerradas ya no reciben postulaciones.
 

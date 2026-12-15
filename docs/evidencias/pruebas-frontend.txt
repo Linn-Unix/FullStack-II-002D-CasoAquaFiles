@@ -1,7 +1,7 @@
 Resultado de pruebas frontend
 
 Comando: npm run coverage
-Archivos de prueba: 26 aprobados
-Pruebas: 129 aprobadas
-Cobertura de líneas: 93.73% (808/862)
+Archivos de prueba: 28 aprobados
+Pruebas: 140 aprobadas
+Cobertura de líneas: 92.54% (881/952)
 Cobertura mínima exigida: 85%

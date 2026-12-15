@@ -1,10 +1,10 @@
 Cobertura de líneas del frontend (Vitest + v8)
 
 Ejecución: npm run coverage
-Archivos de prueba: 26 aprobados
-Pruebas: 129 aprobadas
+Archivos de prueba: 28 aprobados
+Pruebas: 140 aprobadas
 
-Statements   : 92.49% (887/959)
-Branches     : 88.64% (742/837)
-Functions    : 92.08% (314/341)
-Lines        : 93.73% (808/862)
+Statements   : 91.05% (967/1062)
+Branches     : 87.47% (810/926)
+Functions    : 89.92% (339/377)
+Lines        : 92.54% (881/952)

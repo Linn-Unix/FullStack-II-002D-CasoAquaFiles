@@ -152,7 +152,7 @@ Estado: ✅ implementado y con pruebas · ⚠️ implementado parcialmente.
 | ID | Requisito | Rol | Prioridad | Criterio de aceptación | Estado |
 | :--- | :--- | :--- | :---: | :--- | :---: |
 | RF-24 | Enviar correos en los eventos del proceso: postulación recibida, nueva postulación al analista, asignación al evaluador, entrevista agendada o reprogramada y cierre | Sistema | Alta | Cada intento queda registrado con destinatario, evento y estado | ✅ |
-| RF-25 | Comunicar con respeto el **rechazo** de la postulación | Sistema | Media | Al rechazar se envía un correo al postulante | ⚠️ Pendiente: hoy el rechazo no genera correo |
+| RF-25 | Comunicar con respeto el **rechazo** de la postulación | Sistema | Media | Al rechazar (ficha o Kanban) se envía un correo respetuoso al postulante y queda registrado como `POSTULACION_RECHAZADA` | ✅ |
 | RF-26 | Ver el registro de notificaciones, con su resultado y error | Analista | Media | El dashboard muestra los últimos 100 envíos | ✅ |
 
 ### 3.6 Indicadores y jefatura
@@ -263,6 +263,5 @@ Estado: ✅ implementado y con pruebas · ⚠️ implementado parcialmente.
 - **No** es un sistema productivo: es un prototipo académico con datos ficticios.
 - **No** hay conexión real con Microsoft Entra ID ni con sistemas internos de AquaChile (Forms, Planner, SharePoint u otros).
 - **No** se implementan microservicios: el backend es un monolito por decisión de alcance.
-- El rechazo de una postulación todavía **no** envía correo (RF-25).
 - En el despliegue, los archivos se guardan en MySQL (`ARCHIVOS_ALMACENAMIENTO=base-datos`) porque el plan gratuito de Render no tiene disco persistente. Para grandes volúmenes en producción conviene un almacenamiento de objetos privado (S3 o Azure Blob), que se agrega como otra implementación de `AlmacenamientoArchivos`.
 - Resend, Google y Groq dependen de cuentas de demostración y de sus límites de uso gratuitos.

@@ -1,9 +1,9 @@
 Resultado de pruebas backend
 
-Comando: mvn -f backend\pom.xml verify
-Pruebas: 94 aprobadas
+Comando: mvn -f backend/pom.xml verify
+Pruebas: 110 aprobadas
 Fallos: 0
 Errores: 0
-Cobertura de líneas: 95.95% (1349/1406)
+Cobertura de líneas: 96.26% (1467/1524)
 JaCoCo: todas las reglas de cobertura se cumplieron (mínimo 85%)
 Resultado: BUILD SUCCESS
