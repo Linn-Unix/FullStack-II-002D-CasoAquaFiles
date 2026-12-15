@@ -151,6 +151,21 @@ public class CandidatoService {
         return CandidatoResponse.desde(cambiarEstadoEntidad(id, nuevoEstado, "CAMBIO_ESTADO", null));
     }
 
+    // Cambios de estado hechos directamente por el personal (ficha o tablero Kanban).
+    // Avisan al postulante los cambios que le importan: rechazo, avance a entrevista y cierre.
+    // Aprobar y derivar son etapas internas: el postulante sigue viendo "En revisión técnica".
+    @Transactional
+    public CandidatoResponse cambiarEstadoYNotificar(Long id, EstadoCandidato nuevoEstado) {
+        Candidato candidato = cambiarEstadoEntidad(id, nuevoEstado, "CAMBIO_ESTADO", null);
+        switch (nuevoEstado) {
+            case RECHAZADO -> notificacionService.notificarRechazo(candidato);
+            case AGENDADO -> notificacionService.notificarAvance(candidato);
+            case FINALIZADO -> notificacionService.notificarCierre(candidato);
+            default -> { }
+        }
+        return CandidatoResponse.desde(candidato);
+    }
+
     private Candidato cambiarEstadoEntidad(Long id, EstadoCandidato nuevoEstado,
                                             String accion, String comentario) {
         Candidato candidato = buscarEntidad(id);

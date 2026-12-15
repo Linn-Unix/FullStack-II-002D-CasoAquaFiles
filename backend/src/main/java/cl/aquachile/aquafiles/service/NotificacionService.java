@@ -83,6 +83,29 @@ public class NotificacionService {
                 "El proceso de evaluación asociado a tu postulación ha finalizado. Gracias por participar.");
     }
 
+    // Rechazo en el filtro técnico: mensaje respetuoso, sin dar detalles internos de la evaluación.
+    public void notificarRechazo(Candidato candidato) {
+        enviar(
+                candidato.getCorreo(),
+                EventoNotificacion.POSTULACION_RECHAZADA,
+                "Resultado de tu postulación en AquaFiles",
+                "Hola, " + candidato.getNombre() + ". Agradecemos sinceramente tu interés en el cargo "
+                        + candidato.getCargo() + " y el tiempo que dedicaste a postular. "
+                        + "Después de revisar tus antecedentes, en esta oportunidad no continuaremos con tu "
+                        + "postulación. Tus datos quedarán disponibles para futuros procesos y te invitamos a "
+                        + "revisar nuevas ofertas en nuestro portal de empleos.");
+    }
+
+    // Avance a la etapa de entrevista cuando el estado cambia sin una fecha asociada.
+    public void notificarAvance(Candidato candidato) {
+        enviar(
+                candidato.getCorreo(),
+                EventoNotificacion.AVANCE_PROCESO,
+                "Tu postulación avanzó en AquaFiles",
+                "Hola, " + candidato.getNombre() + ". Tu postulación al cargo " + candidato.getCargo()
+                        + " avanzó a la etapa de entrevista. Pronto te enviaremos la fecha y el enlace de la reunión.");
+    }
+
     public List<NotificacionResponse> listarRecientes() {
         return notificacionRepository.findTop100ByOrderByFechaCreacionDesc().stream()
                 .map(NotificacionResponse::desde)

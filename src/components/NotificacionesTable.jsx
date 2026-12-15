@@ -8,6 +8,8 @@ const EVENTOS = {
   ENTREVISTA_AGENDADA: 'Entrevista agendada',
   ENTREVISTA_REPROGRAMADA: 'Entrevista reprogramada',
   PROCESO_CERRADO: 'Proceso cerrado',
+  POSTULACION_RECHAZADA: 'Postulación no seleccionada',
+  AVANCE_PROCESO: 'Avance a entrevista',
 }
 
 function NotificacionesTable() {
