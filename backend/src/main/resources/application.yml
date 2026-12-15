@@ -60,6 +60,8 @@ app:
     url: ${RESEND_API_URL:https://api.resend.com/emails}
     clave: ${RESEND_API_KEY:}
     remitente: ${RESEND_FROM_EMAIL:}
+    # Casilla de prueba autorizada: si tiene valor, todos los correos se envían ahí (no a los destinatarios reales).
+    destinatario-pruebas: ${RESEND_DESTINATARIO_PRUEBAS:}
   # Apoyo de IA con Groq (como el ejemplo "aqua-ia" del profesor).
   # Sin GROQ_API_KEY, la función responde 503 y el resto del sistema sigue igual.
   ia:

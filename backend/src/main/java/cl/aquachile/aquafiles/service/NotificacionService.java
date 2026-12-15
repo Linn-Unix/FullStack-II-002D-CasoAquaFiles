@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -27,13 +29,28 @@ public class NotificacionService {
     private final ClienteResend clienteResend;
     private final NotificacionRepository notificacionRepository;
     private final UsuarioService usuarioService;
+    // Si tiene un correo, TODOS los avisos se envían a esa casilla de prueba autorizada en lugar del
+    // destinatario real (las cuentas @aquachile.cl de prueba son ficticias y el dominio es real).
+    private final String destinatarioPruebas;
+
+    @Autowired
+    public NotificacionService(ClienteResend clienteResend,
+                               NotificacionRepository notificacionRepository,
+                               UsuarioService usuarioService,
+                               @Value("${app.resend.destinatario-pruebas:}") String destinatarioPruebas) {
+        this.clienteResend = clienteResend;
+        this.notificacionRepository = notificacionRepository;
+        this.usuarioService = usuarioService;
+        this.destinatarioPruebas = destinatarioPruebas == null ? "" : destinatarioPruebas.trim();
+        if (!this.destinatarioPruebas.isEmpty()) {
+            LOGGER.info("Modo de prueba de correos: todos los avisos se envían a la casilla de prueba configurada.");
+        }
+    }
 
     public NotificacionService(ClienteResend clienteResend,
                                NotificacionRepository notificacionRepository,
                                UsuarioService usuarioService) {
-        this.clienteResend = clienteResend;
-        this.notificacionRepository = notificacionRepository;
-        this.usuarioService = usuarioService;
+        this(clienteResend, notificacionRepository, usuarioService, "");
     }
 
     public void notificarPostulacion(Candidato candidato) {
@@ -114,8 +131,14 @@ public class NotificacionService {
 
     private void enviar(String destinatario, EventoNotificacion evento, String asunto, String mensaje) {
         Notificacion registro = new Notificacion(destinatario, evento);
+        boolean modoPrueba = !destinatarioPruebas.isEmpty();
+        String enviarA = modoPrueba ? destinatarioPruebas : destinatario;
+        String asuntoFinal = modoPrueba ? "[Prueba · para " + destinatario + "] " + asunto : asunto;
+        String cuerpo = modoPrueba
+                ? plantilla(mensaje, "Correo de prueba. Destinatario original: " + destinatario + ".")
+                : plantilla(mensaje, null);
         try {
-            String idResend = clienteResend.enviar(destinatario, asunto, plantilla(mensaje));
+            String idResend = clienteResend.enviar(enviarA, asuntoFinal, cuerpo);
             registro.marcarEnviado(idResend);
         } catch (RestClientResponseException error) {
             int codigo = error.getStatusCode().value();
@@ -136,17 +159,20 @@ public class NotificacionService {
         registro.marcarError(mensaje.substring(0, Math.min(mensaje.length(), MAXIMO_ERROR)));
     }
 
-    private String plantilla(String mensaje) {
+    private String plantilla(String mensaje, String avisoPrueba) {
+        String aviso = avisoPrueba == null ? ""
+                : "<p style=\"background:#fff4e5;padding:8px;border-radius:4px;\">" + HtmlUtils.htmlEscape(avisoPrueba) + "</p>";
         return """
                 <!doctype html>
                 <html lang="es">
                   <body style="font-family: Arial, sans-serif; color: #17324d; line-height: 1.5;">
                     <main style="max-width: 600px; margin: 0 auto; padding: 24px;">
+                      %s
                       <p><strong>AquaFiles · AquaChile</strong></p>
                       <p>%s</p>
                     </main>
                   </body>
                 </html>
-                """.formatted(HtmlUtils.htmlEscape(mensaje));
+                """.formatted(aviso, HtmlUtils.htmlEscape(mensaje));
     }
 }
