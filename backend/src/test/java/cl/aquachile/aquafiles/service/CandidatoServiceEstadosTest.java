@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
 
@@ -142,6 +143,58 @@ class CandidatoServiceEstadosTest {
         assertEquals(EstadoCandidato.REVISION, registro.getValue().getEstadoAnterior());
         assertEquals(EstadoCandidato.REVISION, registro.getValue().getEstadoNuevo());
         assertEquals("Nueva observación", registro.getValue().getComentario());
+    }
+
+    @Test
+    void rechazarDesdeElPanelAvisaAlPostulante() {
+        Candidato candidato = candidato(EstadoCandidato.REVISION);
+        when(candidatoRepository.findById(1L)).thenReturn(Optional.of(candidato));
+
+        CandidatoResponse respuesta = candidatoService.cambiarEstadoYNotificar(1L, EstadoCandidato.RECHAZADO);
+
+        assertEquals(EstadoCandidato.RECHAZADO, respuesta.estado());
+        verify(notificacionService).notificarRechazo(candidato);
+        verify(bitacoraRepository).save(any(Bitacora.class));
+    }
+
+    @Test
+    void agendarDesdeElPanelAvisaElAvanceAlPostulante() {
+        Candidato candidato = candidato(EstadoCandidato.DERIVADO);
+        when(candidatoRepository.findById(1L)).thenReturn(Optional.of(candidato));
+
+        candidatoService.cambiarEstadoYNotificar(1L, EstadoCandidato.AGENDADO);
+
+        verify(notificacionService).notificarAvance(candidato);
+    }
+
+    @Test
+    void finalizarDesdeElPanelAvisaElCierreAlPostulante() {
+        Candidato candidato = candidato(EstadoCandidato.AGENDADO);
+        when(candidatoRepository.findById(1L)).thenReturn(Optional.of(candidato));
+
+        candidatoService.cambiarEstadoYNotificar(1L, EstadoCandidato.FINALIZADO);
+
+        verify(notificacionService).notificarCierre(candidato);
+    }
+
+    @Test
+    void aprobarEsInternoYNoEnviaCorreo() {
+        Candidato candidato = candidato(EstadoCandidato.REVISION);
+        when(candidatoRepository.findById(1L)).thenReturn(Optional.of(candidato));
+
+        candidatoService.cambiarEstadoYNotificar(1L, EstadoCandidato.APROBADO);
+
+        verifyNoInteractions(notificacionService);
+    }
+
+    @Test
+    void unaTransicionInvalidaNoEnviaCorreo() {
+        Candidato candidato = candidato(EstadoCandidato.FINALIZADO);
+        when(candidatoRepository.findById(1L)).thenReturn(Optional.of(candidato));
+
+        assertThrows(ReglaNegocioException.class,
+                () -> candidatoService.cambiarEstadoYNotificar(1L, EstadoCandidato.RECHAZADO));
+        verifyNoInteractions(notificacionService);
     }
 
     private Candidato candidato(EstadoCandidato estado) {

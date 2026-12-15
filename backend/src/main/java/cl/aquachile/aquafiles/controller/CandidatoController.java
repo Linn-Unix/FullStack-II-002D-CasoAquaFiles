@@ -70,7 +70,7 @@ public class CandidatoController {
 
     @PatchMapping("/{id}/rechazar")
     public CandidatoResponse rechazar(@PathVariable Long id) {
-        return candidatoService.cambiarEstado(id, EstadoCandidato.RECHAZADO);
+        return candidatoService.cambiarEstadoYNotificar(id, EstadoCandidato.RECHAZADO);
     }
 
     @PatchMapping("/{id}/derivar")
@@ -80,12 +80,12 @@ public class CandidatoController {
 
     @PatchMapping("/{id}/agendar")
     public CandidatoResponse agendar(@PathVariable Long id) {
-        return candidatoService.cambiarEstado(id, EstadoCandidato.AGENDADO);
+        return candidatoService.cambiarEstadoYNotificar(id, EstadoCandidato.AGENDADO);
     }
 
     @PatchMapping("/{id}/finalizar")
     public CandidatoResponse finalizar(@PathVariable Long id) {
-        return candidatoService.cambiarEstado(id, EstadoCandidato.FINALIZADO);
+        return candidatoService.cambiarEstadoYNotificar(id, EstadoCandidato.FINALIZADO);
     }
 
     @GetMapping("/consulta")

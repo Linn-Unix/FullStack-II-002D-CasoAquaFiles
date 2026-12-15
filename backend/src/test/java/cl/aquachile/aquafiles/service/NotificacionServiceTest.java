@@ -1,8 +1,10 @@
 package cl.aquachile.aquafiles.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -109,6 +111,37 @@ class NotificacionServiceTest {
         ArgumentCaptor<Notificacion> registro = ArgumentCaptor.forClass(Notificacion.class);
         verify(notificacionRepository).save(registro.capture());
         assertEquals(1000, registro.getValue().getError().length());
+    }
+
+    @Test
+    void enviaUnRechazoRespetuosoAlPostulante() {
+        when(clienteResend.enviar(anyString(), anyString(), anyString())).thenReturn("resend-3");
+
+        notificacionService.notificarRechazo(candidato());
+
+        ArgumentCaptor<String> cuerpo = ArgumentCaptor.forClass(String.class);
+        verify(clienteResend).enviar(eq("postulante@example.test"),
+                eq("Resultado de tu postulación en AquaFiles"), cuerpo.capture());
+        assertTrue(cuerpo.getValue().contains("Agradecemos sinceramente tu inter"));
+        assertTrue(cuerpo.getValue().contains("futuros procesos"));
+        ArgumentCaptor<Notificacion> registro = ArgumentCaptor.forClass(Notificacion.class);
+        verify(notificacionRepository).save(registro.capture());
+        assertEquals(EventoNotificacion.POSTULACION_RECHAZADA, registro.getValue().getEvento());
+        assertEquals(EstadoNotificacion.ENVIADO, registro.getValue().getEstado());
+    }
+
+    @Test
+    void avisaAlPostulanteQueAvanzoAEntrevista() {
+        when(clienteResend.enviar(anyString(), anyString(), anyString())).thenReturn("resend-4");
+
+        notificacionService.notificarAvance(candidato());
+
+        ArgumentCaptor<String> cuerpo = ArgumentCaptor.forClass(String.class);
+        verify(clienteResend).enviar(eq("postulante@example.test"), anyString(), cuerpo.capture());
+        assertTrue(cuerpo.getValue().contains("a la etapa de entrevista"));
+        ArgumentCaptor<Notificacion> registro = ArgumentCaptor.forClass(Notificacion.class);
+        verify(notificacionRepository).save(registro.capture());
+        assertEquals(EventoNotificacion.AVANCE_PROCESO, registro.getValue().getEvento());
     }
 
     private Candidato candidato() {

@@ -433,6 +433,9 @@ class ApiIntegracionTest {
         conToken(get(API + "/candidatos").param("estado", "REVISION").param("familia", "Operaciones"), analista)
                 .andExpect(jsonPath("$[*].id", hasItem((int) id)));
         conToken(patch(API + "/candidatos/" + id + "/rechazar"), analista).andExpect(jsonPath("$.estado").value("RECHAZADO"));
+        // El rechazo genera un correo al postulante y queda en el historial de notificaciones.
+        conToken(get(API + "/notificaciones"), analista)
+                .andExpect(jsonPath("$[?(@.destinatario == 'pedro@correo.cl')].evento", hasItem("POSTULACION_RECHAZADA")));
         conToken(get(API + "/candidatos/999999"), analista).andExpect(status().isNotFound());
         conToken(post(API + "/candidatos").contentType(MediaType.APPLICATION_JSON)
                 .content(datos.replace("18.923.456-2", "11.111.111-2")), analista)
