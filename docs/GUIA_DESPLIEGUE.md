@@ -38,6 +38,9 @@ El repositorio trae `backend/Dockerfile` y `render.yaml`.
 | `DB_CLAVE` | La contraseña de Aiven |
 | `CORS_ORIGENES` | La URL de Vercel, por ejemplo `https://full-stack-ii-002-d-caso-aqua-files.vercel.app` (sin `/` al final) |
 | `GROQ_API_KEY` | La clave de https://console.groq.com (opcional: sin ella, la IA queda desactivada) |
+| `RESEND_API_KEY` | La clave de https://resend.com (sin ella, los correos quedan registrados como error y el resto funciona) |
+| `RESEND_FROM_EMAIL` | El remitente: un correo de un dominio verificado en Resend, o `onboarding@resend.dev` para pruebas |
+| `RESEND_DESTINATARIO_PRUEBAS` | Un correo de prueba **del equipo** (en el plan gratuito, el de la cuenta de Resend). Todos los avisos llegan ahí, con el destinatario original en el asunto |
 
 `JWT_SECRETO` la genera Render automáticamente. `CREAR_USUARIOS_PRUEBA=true` crea los usuarios y las ofertas ficticias.
 
@@ -99,6 +102,9 @@ Si no hay backend público disponible, la demostración se hace en local (ver [D
 | `ARCHIVOS_DIRECTORIO` | `/app/uploads` | Ya definida en el `Dockerfile`; solo se usa en modo `disco` |
 | `GROQ_API_KEY` | (secreta, empieza con `gsk_`) | Opcional |
 | `GROQ_MODELO` | `qwen/qwen3.8-27b` | |
+| `RESEND_API_KEY` | (secreta, empieza con `re_`) | Opcional |
+| `RESEND_FROM_EMAIL` | `onboarding@resend.dev` o un remitente verificado | |
+| `RESEND_DESTINATARIO_PRUEBAS` | `equipo.prueba@gmail.com` | Recomendada en la demostración |
 | `CREAR_USUARIOS_PRUEBA` | `true` | Poner `false` en un ambiente real |
 | `PORT` | (lo pone Render) | El backend lo lee solo |
 

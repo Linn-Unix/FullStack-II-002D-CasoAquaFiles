@@ -5,7 +5,7 @@
 | Proyecto | Herramientas | Pruebas | Cobertura de líneas | Mínimo exigido |
 | :--- | :--- | :---: | :---: | :---: |
 | **Frontend** | Vitest + React Testing Library + user-event + `@vitest/coverage-v8` | **140** en 28 archivos | **92,54 %** | 85 % ✅ |
-| **Backend** | JUnit 5 + Mockito + MockMvc + JaCoCo | **110** en 21 clases | **96,26 %** | 85 % ✅ |
+| **Backend** | JUnit 5 + Mockito + MockMvc + JaCoCo | **111** en 21 clases | **96,29 %** | 85 % ✅ |
 
 Las dos coberturas se miden por separado y cada proyecto **falla automáticamente** si sus líneas cubiertas bajan del 85 %:
 - Frontend: `thresholds` en `vite.config.ts`.
@@ -29,7 +29,7 @@ npm run coverage      # pruebas + reporte de cobertura (coverage/index.html)
 
 ```bash
 cd backend
-mvn test              # ejecuta las 110 pruebas y genera target/site/jacoco/index.html
+mvn test              # ejecuta las 111 pruebas y genera target/site/jacoco/index.html
 mvn verify            # además comprueba el mínimo de 85 %
 ```
 
@@ -106,7 +106,7 @@ Resultado actualizado: [evidencias/pruebas-backend.txt](evidencias/pruebas-backe
 | `service.CandidatoServicePostulacionTest` | 5 | Unitaria | Postulación, RUT duplicado y oferta publicada, despublicada o cerrada |
 | `service.AuthServiceTest` | 5 | Unitaria | Login, dominio corporativo y autenticación |
 | `service.ClienteResendTest` | 4 | Unitaria (servidor simulado) | Envío de correos y tratamiento de errores |
-| `service.NotificacionServiceTest` | 6 | Unitaria | Confirmación, aviso al analista, rechazo respetuoso, avance a entrevista y registro de errores de Resend |
+| `service.NotificacionServiceTest` | 7 | Unitaria | Confirmación, aviso al analista, rechazo respetuoso, avance a entrevista, envío a la casilla de prueba autorizada y registro de errores de Resend |
 | `service.EvaluacionServiceTest` | 4 | Unitaria | Fecha, resultado e informe |
 | `service.UsuarioServiceTest` | 5 | Unitaria | BCrypt, usuarios repetidos y lista de evaluadores |
 | `service.PanelJefaturaServiceTest` | 4 | Unitaria | Indicadores, filtros y casos atrasados |
@@ -124,11 +124,11 @@ Resultado actualizado: [evidencias/pruebas-backend.txt](evidencias/pruebas-backe
 | `entity` | 98,7 % |
 | `dto` | 98,3 % |
 | `util` | 98,3 % |
-| `service` | 95,4 % |
+| `service` | 95,5 % |
 | `controller` | 94,8 % |
 | `exception` | 91,2 % |
 | `almacenamiento` | 88,2 % |
-| **Total** | **96,26 %** (1467/1524) |
+| **Total** | **96,29 %** (1480/1537) |
 
 Detalle: [`evidencias/cobertura-backend.txt`](evidencias/cobertura-backend.txt) · Resultado de ejecución: [`evidencias/pruebas-backend.txt`](evidencias/pruebas-backend.txt).
 
@@ -170,7 +170,20 @@ Las capturas de esa prueba están en el [Manual de usuario](MANUAL_USUARIO.md).
 
 ---
 
-## 6. Credenciales ficticias de prueba
+## 6. Evidencias con servicios reales (Resend y Google Calendar)
+
+Las pruebas automáticas usan servidores simulados, para no depender de claves ni gastar envíos. La pauta pide además **evidencia de notificaciones y agendamiento reales** con cuentas de prueba. El procedimiento:
+
+1. **Resend.** En `backend/.env` configurar `RESEND_API_KEY`, `RESEND_FROM_EMAIL` (por ejemplo, `onboarding@resend.dev`) y `RESEND_DESTINATARIO_PRUEBAS` con el correo del equipo. Postular con datos ficticios y rechazar o avanzar el proceso.
+   - Guardar una captura del **correo recibido** (`evidencias/correo-resend.png`), con el asunto `[Prueba · para …]`.
+   - Guardar una captura de la tabla **Notificaciones** del dashboard con el estado **Enviado** (`evidencias/notificaciones-enviadas.png`).
+2. **Google Calendar y Meet.** Con `VITE_GOOGLE_CLIENT_ID` configurado y la cuenta en *Usuarios de prueba*, crear la entrevista desde la ficha del evaluador y luego reprogramarla.
+   - Guardar una captura del **evento en Google Calendar** con el enlace de Meet y los invitados (`evidencias/evento-calendar.png`).
+   - Guardar una captura de la **reserva guardada** en la ficha, con estado **Reprogramada** (`evidencias/reserva-reprogramada.png`).
+
+Las claves se guardan solo en los archivos `.env` locales o en las variables de Render y Vercel, nunca en el repositorio.
+
+## 7. Credenciales ficticias de prueba
 
 | Usuario | Contraseña | Rol |
 | :--- | :--- | :--- |

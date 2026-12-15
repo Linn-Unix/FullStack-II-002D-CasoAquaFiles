@@ -65,7 +65,7 @@ Hoy el proceso de selección se apoya en planillas Excel, Planner y archivos rep
 | 7. Postulación y CV | Formulario validado; el CV se guarda en una carpeta privada `nombre-del-postulante-ID`, ligada a la postulación y a la oferta |
 | 8. Evaluación y seguimiento | Solicitud con cargo y responsable, fechas, observaciones, estados (Pendiente, En proceso, Finalizada) y dashboard |
 | 9. Inteligencia artificial | La IA en **Groq** (como el ejemplo del profesor) sugiere al analista una puntuación orientativa, requisitos que cumple o no, brechas y preguntas de entrevista, con criterios visibles, CV anonimizado y revisión humana obligatoria |
-| 10. Pruebas y cobertura ≥ 85 % | Frontend **92,5 %** (140 pruebas) · Backend **96,3 %** (110 pruebas) |
+| 10. Pruebas y cobertura ≥ 85 % | Frontend **92,5 %** (140 pruebas) · Backend **96,3 %** (111 pruebas) |
 | 11. Despliegue | Frontend en Vercel, backend en Render con Docker y MySQL en Aiven ([guía de despliegue](docs/GUIA_DESPLIEGUE.md)) |
 | Extra | Agenda de entrevistas en **Google Calendar con Meet**, basada en el ejemplo del profesor |
 
@@ -340,7 +340,7 @@ Pendiente:
 | Proyecto | Pruebas | Cobertura de líneas | Comando |
 | :--- | :---: | :---: | :--- |
 | Frontend (Vitest + Testing Library) | 140 | **92,5 %** | `npm run coverage` |
-| Backend (JUnit + MockMvc + JaCoCo) | 110 | **96,3 %** | `cd backend && mvn verify` |
+| Backend (JUnit + MockMvc + JaCoCo) | 111 | **96,3 %** | `cd backend && mvn verify` |
 
 Cada proyecto falla si su cobertura baja del 85 %. Las pruebas del backend usan **H2 en memoria**, así que no necesitan MySQL. El detalle de cada prueba, los escenarios de la pauta y las evidencias están en el [Informe de pruebas](docs/INFORME_PRUEBAS.md).
 
