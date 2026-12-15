@@ -1,7 +1,9 @@
 package cl.aquachile.aquafiles.service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,9 @@ import cl.aquachile.aquafiles.repository.UsuarioRepository;
 
 @Service
 public class UsuarioService {
+
+    private static final Pattern CORREO_AQUACHILE =
+            Pattern.compile("^[a-z0-9._%+-]+@aquachile\\.cl$");
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
@@ -30,13 +35,24 @@ public class UsuarioService {
 
     // 2. Crea un usuario guardando la clave CIFRADA, nunca la original.
     @Transactional
-    public Usuario crear(String usuario, String nombre, String claveSinCifrar, Rol rol) {
+    public Usuario crear(String usuario, String nombre, String correo, String claveSinCifrar, Rol rol) {
         String nombreUsuario = normalizar(usuario);
+        String correoNormalizado = normalizarCorreo(correo);
         if (usuarioRepository.existsByUsuario(nombreUsuario)) {
             throw new ReglaNegocioException("El usuario " + nombreUsuario + " ya existe.");
         }
+        if (!correoCorporativoValido(correoNormalizado)) {
+            throw new ReglaNegocioException("Ingresa un correo corporativo válido de @aquachile.cl.");
+        }
+        if (usuarioRepository.existsByCorreo(correoNormalizado)) {
+            throw new ReglaNegocioException("El correo del usuario ya existe.");
+        }
         String claveCifrada = passwordEncoder.encode(claveSinCifrar);
-        return usuarioRepository.save(new Usuario(nombreUsuario, nombre, claveCifrada, rol));
+        return usuarioRepository.save(new Usuario(nombreUsuario, nombre, correoNormalizado, claveCifrada, rol));
+    }
+
+    public boolean correoCorporativoValido(String correo) {
+        return correo != null && CORREO_AQUACHILE.matcher(correo.trim().toLowerCase(Locale.ROOT)).matches();
     }
 
     // 3. BCrypt compara la clave escrita con la cifrada (sin "descifrarla"). Lo usa el login.
@@ -52,7 +68,22 @@ public class UsuarioService {
                 .toList();
     }
 
+    public Optional<Usuario> buscarEvaluadorPorNombre(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            return Optional.empty();
+        }
+        return usuarioRepository.findByNombreIgnoreCaseAndRolAndActivoTrue(nombre.trim(), Rol.EVALUADOR);
+    }
+
+    public List<Usuario> usuariosActivosPorRol(Rol rol) {
+        return usuarioRepository.findByRolAndActivoTrueOrderByNombre(rol);
+    }
+
     private String normalizar(String usuario) {
         return usuario == null ? "" : usuario.trim().toLowerCase();
+    }
+
+    private String normalizarCorreo(String correo) {
+        return correo == null ? "" : correo.trim().toLowerCase(Locale.ROOT);
     }
 }

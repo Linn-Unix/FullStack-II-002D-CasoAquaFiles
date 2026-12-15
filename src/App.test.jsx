@@ -41,6 +41,7 @@ function prepararSesionApi(rol = ROLES.SUPERVISOR) {
 describe('Navegación con React Router', () => {
   it('el inicio muestra el acceso del postulante y del personal', () => {
     renderizarApp('/')
+    expect(screen.getByText('AquaFiles · Gestión Laboral')).toBeInTheDocument()
     expect(within(screen.getByRole('main')).getByRole('img', { name: 'Logo de AquaChile' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /postulante/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /personal aquachile/i })).toBeInTheDocument()
@@ -53,6 +54,22 @@ describe('Navegación con React Router', () => {
     await iniciarSesion(usuario, 'analista')
     expect(await screen.findByRole('heading', { name: 'Panel de Reclutamiento' })).toBeInTheDocument()
     expect(screen.getByText(/rosa martínez/i)).toBeInTheDocument()
+  })
+
+  it('la jefatura inicia sesión y llega a su panel de solo consulta', async () => {
+    const usuario = userEvent.setup()
+    renderizarApp('/')
+    await iniciarSesion(usuario, 'jefatura')
+    simularApi({ 'GET /dashboard/jefatura': { cuerpo: { postulaciones: 0, pendientes: 0, enProceso: 0, entrevistasAgendadas: 0, finalizadas: 0, plazoDias: 7, porResponsable: [], atrasados: [], responsables: [] } } })
+    expect(await screen.findByRole('heading', { name: 'Panel de jefatura' })).toBeInTheDocument()
+    const menu = screen.getByRole('navigation')
+    expect(within(menu).getByRole('link', { name: 'Panel de jefatura' })).toBeInTheDocument()
+    expect(within(menu).queryByRole('link', { name: 'Reclutamiento' })).not.toBeInTheDocument()
+  })
+
+  it('la jefatura no puede entrar al panel del analista', () => {
+    renderizarApp('/supervisor', ROLES.JEFATURA)
+    expect(screen.getByRole('heading', { name: 'Acceso restringido' })).toBeInTheDocument()
   })
 
   it('no inicia sesión con una contraseña incorrecta', async () => {
@@ -132,6 +149,26 @@ describe('Navegación con React Router', () => {
     const menu = screen.getByRole('navigation')
     await usuario.click(within(menu).getByRole('link', { name: 'Dashboard' }))
     expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+  })
+
+  it('muestra el tablero Kanban y mueve una postulación al aprobarla', async () => {
+    const usuario = userEvent.setup()
+    renderizarApp('/supervisor', ROLES.SUPERVISOR)
+
+    await usuario.click(screen.getByRole('tab', { name: 'Kanban' }))
+    await usuario.click(screen.getByRole('button', { name: 'Aprobar' }))
+
+    expect(await within(screen.getByRole('region', { name: 'Columna En proceso' }))
+      .findByText('Camila Rojas')).toBeInTheDocument()
+  })
+
+  it('abre la pestaña de bitácora en la ficha del candidato', async () => {
+    const usuario = userEvent.setup()
+    renderizarApp('/supervisor', ROLES.SUPERVISOR)
+
+    await usuario.click(screen.getByRole('tab', { name: 'Bitácora' }))
+
+    expect(screen.getByText(/inicia sesión con una cuenta interna/i)).toBeInTheDocument()
   })
 
   it('muestra la página 404 en una ruta que no existe', () => {
@@ -330,6 +367,23 @@ describe('Analista con datos de la API', () => {
     renderizarApp('/supervisor', ROLES.SUPERVISOR)
 
     expect(await screen.findAllByText('Juanito Pérez')).not.toHaveLength(0)
+  })
+
+  it('la ficha del analista no conserva datos de ejemplo cuando llega un candidato real con el mismo id', async () => {
+    prepararSesionApi()
+    const real = {
+      ...candidatosApi[0],
+      nombre: 'Ignacio Paredes',
+      rut: '21.345.678-4',
+      observaciones: null,
+      estado: 'FINALIZADO',
+    }
+    simularApi({ 'GET /candidatos': { cuerpo: [real] } })
+    renderizarApp('/supervisor', ROLES.SUPERVISOR)
+
+    expect(await screen.findAllByText('Ignacio Paredes')).not.toHaveLength(0)
+    expect(screen.getByLabelText(/observaciones técnicas/i)).toHaveValue('')
+    expect(screen.queryByDisplayValue(candidatosApi[0].observaciones)).not.toBeInTheDocument()
   })
 
   it('aprueba a un candidato y actualiza su estado', async () => {

@@ -49,7 +49,12 @@ function FichaPsicologo({ candidato, actualizarCandidato }) {
       <EstadoBadge estado={candidato.estado} />
       <hr />
       {/* En la API, "id" es el de la evaluación; el del candidato viene en "candidatoId". */}
-      <ArchivosCandidato key={candidato.id} candidatoId={candidato.candidatoId ?? candidato.id} nombreCv={candidato.nombreCv} />
+      <ArchivosCandidato
+        key={candidato.id}
+        candidatoId={candidato.candidatoId ?? candidato.id}
+        nombreCv={candidato.nombreCv}
+        permitirSubirAnotaciones={!finalizado}
+      />
 
       {/* Observaciones del supervisor: el psicólogo solo puede leerlas. */}
       <div className="stage-note">
@@ -63,7 +68,11 @@ function FichaPsicologo({ candidato, actualizarCandidato }) {
       </label>
 
       {/* Con la fecha agendada, el evaluador puede crear la reunión en Google Calendar. */}
-      {candidato.fechaEntrevista && !finalizado && <AgendarGoogleCalendar key={candidato.fechaEntrevista} candidato={candidato} />}
+      {candidato.fechaEntrevista && !finalizado && <AgendarGoogleCalendar
+          key={`${candidato.id}-${candidato.fechaEntrevista}`}
+          candidato={candidato}
+          alCambiarFecha={(fecha) => actualizarCandidato(candidato.id, { fechaEntrevista: fecha, estado: ESTADOS.AGENDADO })}
+        />}
 
       {/* 3. Renderizado condicional según el avance del proceso. */}
       {!candidato.fechaEntrevista && (

@@ -48,6 +48,9 @@ public class Archivo {
     @Column(name = "fecha_carga", nullable = false)
     private LocalDateTime fechaCarga;
 
+    @Column(name = "autorizacion_registrada", nullable = false)
+    private boolean autorizacionRegistrada;
+
     public Long getId() {
         return id;
     }
@@ -114,5 +117,13 @@ public class Archivo {
 
     public void setFechaCarga(LocalDateTime fechaCarga) {
         this.fechaCarga = fechaCarga;
+    }
+
+    public boolean isAutorizacionRegistrada() {
+        return autorizacionRegistrada;
+    }
+
+    public void setAutorizacionRegistrada(boolean autorizacionRegistrada) {
+        this.autorizacionRegistrada = autorizacionRegistrada;
     }
 }

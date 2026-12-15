@@ -40,11 +40,15 @@ class EvaluacionServiceTest {
     @Mock
     private ArchivoService archivoService;
 
+    @Mock
+    private NotificacionService notificacionService;
+
     private EvaluacionService evaluacionService;
 
     @BeforeEach
     void setUp() {
-        evaluacionService = new EvaluacionService(evaluacionRepository, candidatoService, archivoService);
+        evaluacionService = new EvaluacionService(
+                evaluacionRepository, candidatoService, archivoService, notificacionService);
     }
 
     @Test
@@ -62,6 +66,22 @@ class EvaluacionServiceTest {
         assertEquals("Recomendable", respuesta.resultado());
         assertEquals("Buen desempeño.", respuesta.observaciones());
         verify(candidatoService).cambiarEstado(null, EstadoCandidato.AGENDADO);
+        verify(notificacionService).notificarEntrevista(
+                candidato, LocalDate.of(2026, 12, 10), false);
+    }
+
+    @Test
+    void reagendarNotificaSoloCuandoCambiaLaFecha() {
+        Candidato candidato = candidato(EstadoCandidato.AGENDADO);
+        Evaluacion evaluacion = new Evaluacion(candidato);
+        evaluacion.setFechaEntrevista(LocalDate.of(2026, 12, 10));
+        when(evaluacionRepository.findById(7L)).thenReturn(Optional.of(evaluacion));
+
+        evaluacionService.actualizar(7L, new EvaluacionRequest(
+                LocalDate.of(2026, 12, 12), null, null));
+
+        verify(notificacionService).notificarEntrevista(
+                candidato, LocalDate.of(2026, 12, 12), true);
     }
 
     @Test
@@ -94,6 +114,7 @@ class EvaluacionServiceTest {
 
         assertEquals("informe.pdf", respuesta.nombreInforme());
         verify(candidatoService).cambiarEstado(null, EstadoCandidato.FINALIZADO);
+        verify(notificacionService).notificarCierre(candidato);
     }
 
     private Candidato candidato(EstadoCandidato estado) {

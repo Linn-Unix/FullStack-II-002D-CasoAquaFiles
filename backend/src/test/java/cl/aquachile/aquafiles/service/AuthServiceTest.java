@@ -2,6 +2,7 @@ package cl.aquachile.aquafiles.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -38,8 +39,10 @@ class AuthServiceTest {
 
     @Test
     void loginValidoDevuelveTokenYDatosDelUsuario() {
-        Usuario usuario = new Usuario("analista", "Rosa Martínez", "hash", Rol.ANALISTA);
+        Usuario usuario = new Usuario(
+                "analista", "Rosa Martínez", "rosa@aquachile.cl", "hash", Rol.ANALISTA);
         when(usuarioService.buscarPorUsuario("analista")).thenReturn(Optional.of(usuario));
+        when(usuarioService.correoCorporativoValido("rosa@aquachile.cl")).thenReturn(true);
         when(usuarioService.claveCorrecta(usuario, "aqua123")).thenReturn(true);
         when(jwtService.generarToken(usuario)).thenReturn("token-prueba");
 
@@ -55,8 +58,10 @@ class AuthServiceTest {
 
     @Test
     void loginInvalidoRechazaCredenciales() {
-        Usuario usuario = new Usuario("analista", "Rosa Martínez", "hash", Rol.ANALISTA);
+        Usuario usuario = new Usuario(
+                "analista", "Rosa Martínez", "rosa@aquachile.cl", "hash", Rol.ANALISTA);
         when(usuarioService.buscarPorUsuario("analista")).thenReturn(Optional.of(usuario));
+        when(usuarioService.correoCorporativoValido("rosa@aquachile.cl")).thenReturn(true);
         when(usuarioService.claveCorrecta(usuario, "incorrecta")).thenReturn(false);
 
         assertThrows(CredencialesInvalidasException.class,
@@ -64,10 +69,34 @@ class AuthServiceTest {
     }
 
     @Test
+    void loginRechazaCuentaSinCorreoCorporativoConElMismoErrorDeCredenciales() {
+        Usuario usuario = new Usuario(
+                "analista", "Rosa Martínez", "rosa@gmail.com", "hash", Rol.ANALISTA);
+        when(usuarioService.buscarPorUsuario("analista")).thenReturn(Optional.of(usuario));
+        when(usuarioService.correoCorporativoValido("rosa@gmail.com")).thenReturn(false);
+
+        assertThrows(CredencialesInvalidasException.class,
+                () -> authService.login(new LoginRequest("analista", "aqua123")));
+        verify(usuarioService, never()).claveCorrecta(usuario, "aqua123");
+    }
+
+    @Test
     void renovarRechazaUsuarioInactivo() {
-        Usuario usuario = new Usuario("evaluador", "Luis Herrera", "hash", Rol.EVALUADOR);
+        Usuario usuario = new Usuario(
+                "evaluador", "Luis Herrera", "luis@aquachile.cl", "hash", Rol.EVALUADOR);
         usuario.setActivo(false);
         when(usuarioService.buscarPorUsuario("evaluador")).thenReturn(Optional.of(usuario));
+
+        assertThrows(CredencialesInvalidasException.class,
+                () -> authService.renovar("evaluador"));
+    }
+
+    @Test
+    void renovarRechazaCuentaConCorreoNoCorporativo() {
+        Usuario usuario = new Usuario(
+                "evaluador", "Luis Herrera", "luis@gmail.com", "hash", Rol.EVALUADOR);
+        when(usuarioService.buscarPorUsuario("evaluador")).thenReturn(Optional.of(usuario));
+        when(usuarioService.correoCorporativoValido("luis@gmail.com")).thenReturn(false);
 
         assertThrows(CredencialesInvalidasException.class,
                 () -> authService.renovar("evaluador"));

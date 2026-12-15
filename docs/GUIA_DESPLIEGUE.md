@@ -22,7 +22,7 @@
 jdbc:mysql://HOST:PORT/defaultdb?sslMode=REQUIRED&serverTimezone=America/Santiago
 ```
 
-No hay que crear tablas: Flyway aplica las migraciones `V1` a `V6` cuando el backend arranca por primera vez.
+No hay que crear tablas: Flyway aplica las migraciones disponibles (actualmente hasta `V13`) cuando el backend arranca por primera vez.
 
 ## 2. Backend en Render
 
@@ -80,7 +80,7 @@ En Google Cloud Console → **Credenciales** → el ID de cliente OAuth → **Or
 | Limitación | Efecto | Cómo manejarla en la demo |
 | :--- | :--- | :--- |
 | Render se "duerme" tras ~15 min sin uso | La primera petición tarda cerca de 1 minuto | Abrir la página unos minutos antes de presentar |
-| Render gratis **no tiene disco persistente** | Los CV se borran al redesplegar o cuando el servicio se duerme | Postular y descargar el CV en vivo; no redesplegar justo antes. En producción: disco persistente de Render (pagado) o un servicio de archivos como S3 |
+| Render gratis **no tiene disco persistente** | Si los CV se guardaran en disco, se borrarían al redesplegar o cuando el servicio se duerme | **Resuelto:** `render.yaml` define `ARCHIVOS_ALMACENAMIENTO=base-datos`, así que los CV, informes y anotaciones se guardan en MySQL (Aiven) y persisten. Para volúmenes grandes en producción: almacenamiento de objetos privado (S3 o Azure Blob) |
 | `autoDeploy: false` | Un push a GitHub no redespliega solo | Redesplegar a mano desde Render cuando se quiera actualizar |
 | Límite gratuito de Groq | Con muchas consultas seguidas, la IA pide esperar un minuto | Analizar un solo CV en la demo; el resto del sistema funciona igual |
 
@@ -95,7 +95,8 @@ Si no hay backend público disponible, la demostración se hace en local (ver [D
 | `DB_CLAVE` | (secreta) | Nunca subir a Git |
 | `JWT_SECRETO` | (generada por Render) | Mínimo 32 caracteres y estable |
 | `CORS_ORIGENES` | `https://tu-app.vercel.app` | Sin barra final |
-| `ARCHIVOS_DIRECTORIO` | `/app/uploads` | Ya definida en el `Dockerfile` |
+| `ARCHIVOS_ALMACENAMIENTO` | `base-datos` | Ya definida en `render.yaml`: los archivos se guardan en MySQL |
+| `ARCHIVOS_DIRECTORIO` | `/app/uploads` | Ya definida en el `Dockerfile`; solo se usa en modo `disco` |
 | `GROQ_API_KEY` | (secreta, empieza con `gsk_`) | Opcional |
 | `GROQ_MODELO` | `qwen/qwen3.8-27b` | |
 | `CREAR_USUARIOS_PRUEBA` | `true` | Poner `false` en un ambiente real |

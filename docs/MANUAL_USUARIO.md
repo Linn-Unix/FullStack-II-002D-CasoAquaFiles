@@ -12,7 +12,8 @@
 4. [Inicio de sesión del personal](#4-inicio-de-sesión-del-personal)
 5. [Analista de Reclutamiento](#5-analista-de-reclutamiento)
 6. [Profesional Evaluador](#6-profesional-evaluador)
-7. [Preguntas frecuentes](#7-preguntas-frecuentes)
+7. [Jefatura](#7-jefatura)
+8. [Preguntas frecuentes](#8-preguntas-frecuentes)
 
 ---
 
@@ -24,7 +25,7 @@ Al entrar se ven tres opciones:
 | :--- | :--- | :---: |
 | **Ofertas laborales** | Cualquier persona que quiera postular | No |
 | **Postulante / Candidato** | Quien ya postuló y quiere ver su estado | No (usa su RUT) |
-| **Personal AquaChile** | Analistas de reclutamiento y profesionales evaluadores | Sí |
+| **Personal AquaChile** | Analistas de reclutamiento, profesionales evaluadores y jefatura | Sí |
 
 ![Pantalla de inicio](manual/01_inicio.png)
 
@@ -85,7 +86,9 @@ Verás el estado general de tu proceso: **En revisión técnica → Agendado →
 ## 4. Inicio de sesión del personal
 
 1. En el inicio, elige **Personal AquaChile**.
-2. Escribe tu usuario y contraseña y presiona **Ingresar**.
+2. Escribe tu usuario y contraseña y presiona **Ingresar**. Las cuentas internas deben tener un correo corporativo `@aquachile.cl`; el login conserva el usuario y la contraseña.
+
+En **Acceso corporativo (simulado)** puedes seleccionar una cuenta de prueba para completar el usuario. Debes escribir la contraseña y presionar **Ingresar**: el servidor verifica las credenciales y entrega el JWT. Esta opción **no se conecta a Microsoft Entra ID** ni representa autenticación real con Microsoft.
 
 **Usuarios de prueba (ficticios):**
 
@@ -94,6 +97,7 @@ Verás el estado general de tu proceso: **En revisión técnica → Agendado →
 | `analista` | `aqua123` | Rosa Martínez | Analista de Reclutamiento |
 | `evaluador` | `aqua123` | Luis Herrera | Profesional Evaluador |
 | `evaluadora` | `aqua123` | Andrea Vidal | Profesional Evaluador |
+| `jefatura` | `aqua123` | Carolina Fuentes | Jefatura (solo consulta) |
 
 Si la contraseña es incorrecta, aparece un aviso:
 
@@ -104,6 +108,10 @@ Si alguien intenta abrir una pantalla interna sin iniciar sesión (o con un rol 
 ![Acceso restringido](manual/06_acceso_restringido.png)
 
 Para salir, presiona **Cerrar sesión** en el menú.
+
+### Guía contextual
+
+Al entrar por primera vez con una cuenta interna aparece una guía breve con pasos correspondientes a su rol. Usa **Siguiente** y **Anterior**, o cierra la guía; la aplicación recuerda que ya la viste para esa cuenta y rol. Para abrirla otra vez, presiona **Ver tutorial** en el menú. La guía de demostración tampoco habilita funciones de Microsoft Entra ID.
 
 ---
 
@@ -155,6 +163,7 @@ En **Ofertas** se administran las ofertas del portal:
 | Editar | Ícono ✏️ |
 | Publicar | **Publicar**. La oferta aparece en el portal con la fecha del día |
 | Despublicar | **Despublicar**. Deja de verse en el portal, pero conserva sus postulaciones |
+| Cerrar | Primero despublica; luego elige **Cerrar oferta** y registra el motivo. La oferta queda cerrada y no acepta nuevas postulaciones |
 | Eliminar | Ícono 🗑️. Solo si la oferta no tiene postulaciones; si tiene, se debe despublicar |
 
 ![Administración de ofertas](manual/10_ofertas_admin.png)
@@ -166,6 +175,8 @@ Cada oferta registra: cargo, categoría, ubicación, modalidad, cupos, sueldo m�
 ### 5.5 Dashboard
 
 Resume el proceso con los estados de referencia **Pendiente**, **En proceso** y **Finalizada**, la cantidad por familia de cargo y por ubicación, los tiempos promedio y el responsable de cada solicitud.
+
+También muestra el **historial de las últimas 100 notificaciones**, con fecha, destinatario, evento y resultado. Si un correo no pudo enviarse, aparece como **Error** con el detalle disponible; esto no detiene la postulación ni el avance del proceso. El postulante recibe correo cuando se recibe su postulación, cuando avanza a entrevista, cuando se agenda o reprograma la entrevista, cuando el proceso se cierra y, si no continúa, un mensaje respetuoso de rechazo. Los correos se habilitan cuando el backend tiene configurados Resend y un remitente verificado. El CV nunca se adjunta a estos mensajes.
 
 ![Dashboard](manual/12_dashboard.png)
 
@@ -179,12 +190,28 @@ El evaluador ve **solo** los candidatos derivados. No puede modificar la calific
 
 1. Selecciona al candidato en **Candidatos derivados**.
 2. Revisa su CV (botón **Descargar**) y las observaciones del analista.
-3. Elige la **Fecha de entrevista**. El estado pasa a **Agendado** y el postulante verá la fecha.
-4. (Opcional) En **Google Calendar y Meet**, ajusta la hora y presiona **Crear evento con Google Meet**. Google pedirá permiso a tu cuenta y creará la reunión de 30 minutos con invitación al correo del candidato.
+3. Si corresponde, registra la transcripción de la entrevista en la carpeta del candidato. Marca la autorización del candidato y sube un PDF, DOCX o TXT; solo el evaluador asignado puede hacerlo.
+4. Elige la **Fecha de entrevista**. El estado pasa a **Agendado** y el postulante verá la fecha.
+5. En **Google Calendar y Meet**, ajusta la **hora** y los **participantes** (correos separados por coma; parte con el correo del candidato) y presiona **Crear evento con Google Meet**. Google pedirá permiso a tu cuenta, creará la reunión de 30 minutos con enlace de Meet y enviará la invitación a todos los participantes.
+6. La entrevista queda **guardada en AquaFiles** como una **reserva**: con su fecha y hora, los invitados, el estado (**Agendada**) y los enlaces **Ver en Google Calendar** y **Entrar a Google Meet**. Si la hora elegida cae otro día, la fecha de la ficha se actualiza sola.
 
 ![Evaluación con Google Calendar](manual/13_evaluacion_google_calendar.png)
 
-### 6.2 Registrar la evaluación y cerrar el proceso
+> Si Google crea el evento pero AquaFiles no puede guardarlo, aparece un aviso. En ese caso, revisa el evento en tu Google Calendar antes de volver a intentarlo, para no duplicarlo.
+
+### 6.2 Reprogramar la entrevista
+
+Cuando la entrevista ya tiene reserva, el bloque **Google Calendar y Meet** la muestra y cambia el botón por **Reprogramar entrevista**:
+
+1. Cambia la **fecha y hora** (y, si hace falta, los participantes).
+2. Presiona **Reprogramar entrevista**. Google mueve **el mismo evento** y avisa a los invitados; no se crea uno nuevo.
+3. La reserva queda como **Reprogramada**, la fecha de la evaluación se actualiza y el candidato recibe un correo con la nueva fecha.
+
+![Reserva reprogramada](manual/20_reserva_reprogramar.png)
+
+> Cada candidato tiene una sola reserva. Para cambiar la entrevista, siempre usa **Reprogramar** en lugar de crear otro evento.
+
+### 6.3 Registrar la evaluación y cerrar el proceso
 
 1. Elige el **Resultado** (Recomendable, Recomendable con observaciones o No recomendable) y escribe las observaciones.
 2. Presiona **Guardar evaluación**.
@@ -194,9 +221,37 @@ El evaluador ve **solo** los candidatos derivados. No puede modificar la calific
 
 ---
 
-## 7. Preguntas frecuentes
+## 7. Jefatura
+
+La jefatura tiene una vista de **solo consulta**: ve indicadores y el avance de las solicitudes, pero **no puede modificar** candidatos, evaluaciones ni ofertas. Si intenta abrir otra pantalla interna, ve "Acceso restringido", y la API también lo bloquea (403).
+
+Al iniciar sesión con `jefatura` llega al **Panel de jefatura**:
+
+| Sección | Qué muestra |
+| :--- | :--- |
+| **Indicadores** | Postulaciones, pendientes, en proceso, entrevistas agendadas, finalizadas y casos atrasados |
+| **Solicitudes por etapa** | Gráfico de barras con las etapas **Pendiente**, **En proceso** y **Finalizada** |
+| **Carga de trabajo por responsable** | Gráfico con cuántas solicitudes tiene asignadas cada evaluador. "Sin asignar" son las que todavía no se derivan |
+| **Seguimiento por responsable** | Por cada responsable: asignados, en proceso, finalizados y atrasados ("Al día" si no tiene atrasos) |
+| **Casos atrasados** | Candidatos que llevan **más de 7 días en la misma etapa**, del más antiguo al más reciente. Un caso finalizado nunca aparece como atrasado |
+
+![Panel de jefatura](manual/18_panel_jefatura.png)
+
+**Filtros.** Arriba del panel puedes filtrar por **responsable**, **etapa** y rango de **fechas de solicitud**. Todos los números y gráficos se recalculan con los filtros. **Limpiar filtros** vuelve a mostrar todo.
+
+![Filtros del panel de jefatura](manual/19_jefatura_filtros.png)
+
+> El plazo para marcar un caso como atrasado es de 7 días por defecto y lo puede cambiar el equipo técnico (`JEFATURA_PLAZO_DIAS`).
+
+---
+
+## 8. Preguntas frecuentes
 
 **¿Qué archivos acepta el CV?** PDF, DOC o DOCX de hasta 5 MB.
+
+**¿Cómo se registran las anotaciones de entrevista?** El evaluador asignado marca la autorización del candidato y tiene dos opciones en la ficha: escribir en **Notas durante la entrevista** mientras entrevista (el borrador se conserva aunque recargue la página) o subir un archivo PDF, DOCX o TXT. Al presionar **Guardar anotaciones**, las notas quedan como archivo `.txt` en la carpeta privada del candidato.
+
+**¿Por qué no puedo postular a una oferta?** Solo se puede postular a una oferta publicada. Las ofertas cerradas ya no reciben postulaciones.
 
 **¿Puedo cambiar mi CV después de postular?** No desde el portal: por seguridad, cada postulación acepta un solo CV. Escribe al equipo de Reclutamiento.
 
@@ -207,3 +262,7 @@ El evaluador ve **solo** los candidatos derivados. No puede modificar la calific
 **"El apoyo de IA no está configurado".** Falta `GROQ_API_KEY` en el backend (ver [Documento técnico](DOCUMENTO_TECNICO.md#9-integración-de-inteligencia-artificial)).
 
 **El bloque de Google Calendar dice "no está configurado".** Falta la variable `VITE_GOOGLE_CLIENT_ID` en el frontend (ver [Documento técnico](DOCUMENTO_TECNICO.md#8-integración-con-google-calendar)).
+
+**Como jefatura, ¿puedo corregir el estado de un candidato?** No. La jefatura solo consulta. Los cambios los hace el analista (etapa técnica y derivación) o el evaluador (entrevista, informe y cierre).
+
+**Me equivoqué en la hora de la entrevista.** Usa **Reprogramar entrevista** en la ficha del candidato. Google avisa a los invitados con la nueva hora.

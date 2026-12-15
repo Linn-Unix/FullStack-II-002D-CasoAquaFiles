@@ -77,8 +77,104 @@ class ApiIntegracionTest {
                 .andExpect(status().isForbidden());
         mvc.perform(get(API + "/dashboard/resumen").header("Authorization", "Bearer " + evaluador))
                 .andExpect(status().isForbidden());
+        mvc.perform(get(API + "/notificaciones")).andExpect(status().isUnauthorized());
+        mvc.perform(get(API + "/notificaciones").header("Authorization", "Bearer " + evaluador))
+                .andExpect(status().isForbidden());
+        conToken(get(API + "/notificaciones"), token("analista"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
         mvc.perform(get(API + "/evaluaciones").header("Authorization", "Bearer " + token("analista")))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void laJefaturaSoloConsultaIndicadoresYNoPuedeModificar() throws Exception {
+        String jefatura = token("jefatura");
+
+        conToken(get(API + "/dashboard/jefatura"), jefatura)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.plazoDias").value(7))
+                .andExpect(jsonPath("$.porResponsable").isArray());
+        conToken(get(API + "/dashboard/jefatura").param("etapa", "Pendiente"), jefatura)
+                .andExpect(status().isOk());
+        conToken(get(API + "/dashboard/jefatura").param("desde", "2026-12-10").param("hasta", "2026-12-01"), jefatura)
+                .andExpect(status().isBadRequest());
+        conToken(get(API + "/dashboard/resumen"), jefatura).andExpect(status().isOk());
+        conToken(get(API + "/dashboard/jefatura"), token("analista")).andExpect(status().isOk());
+        conToken(get(API + "/dashboard/jefatura"), token("evaluador")).andExpect(status().isForbidden());
+
+        // Sin permisos para modificar: candidatos, ofertas y evaluaciones le responden 403.
+        conToken(get(API + "/candidatos"), jefatura).andExpect(status().isForbidden());
+        conToken(patch(API + "/candidatos/1/aprobar").contentType(MediaType.APPLICATION_JSON).content("{}"), jefatura)
+                .andExpect(status().isForbidden());
+        conToken(post(API + "/ofertas").contentType(MediaType.APPLICATION_JSON).content("{}"), jefatura)
+                .andExpect(status().isForbidden());
+        conToken(put(API + "/evaluaciones/1").contentType(MediaType.APPLICATION_JSON).content("{}"), jefatura)
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void elEvaluadorGuardaConsultaYReprogramaLaReservaDeCalendar() throws Exception {
+        String analista = token("analista");
+        String evaluador = token("evaluador");
+        long ofertaId = crearOferta(analista, "Supervisor de Cultivo", "Producción");
+        conToken(patch(API + "/ofertas/" + ofertaId + "/publicar"), analista).andExpect(status().isOk());
+        long candidatoId = leer(mvc.perform(post(API + "/postulaciones").contentType(MediaType.APPLICATION_JSON)
+                        .content(postulacion("Ignacio Paredes", "21.345.678-4", ofertaId)))
+                .andExpect(status().isCreated())).get("id").asLong();
+        String futuro = java.time.LocalDate.now().plusDays(5) + "T10:00:00";
+        String reserva = """
+                {"candidatoId":%d,"eventoId":"evento-google-123","inicio":"%s","duracionMinutos":30,
+                 "participantes":["postulante@correo.cl","luis.herrera.eft@aquachile.cl"],
+                 "urlMeet":"https://meet.google.com/abc-defg-hij","urlEvento":"https://calendar.google.com/event?eid=1"}
+                """.formatted(candidatoId, futuro);
+
+        // Sin derivar no se puede agendar.
+        conToken(post(API + "/reservas").contentType(MediaType.APPLICATION_JSON).content(reserva), evaluador)
+                .andExpect(status().isConflict());
+        conToken(patch(API + "/candidatos/" + candidatoId + "/aprobar"), analista).andExpect(status().isOk());
+        conToken(patch(API + "/candidatos/" + candidatoId + "/derivar").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"responsable\":\"Luis Herrera\"}"), analista).andExpect(status().isOk());
+
+        // Permisos: el analista consulta pero no agenda; la jefatura no ve reservas.
+        conToken(post(API + "/reservas").contentType(MediaType.APPLICATION_JSON).content(reserva), analista)
+                .andExpect(status().isForbidden());
+        conToken(get(API + "/reservas").param("candidatoId", String.valueOf(candidatoId)), token("jefatura"))
+                .andExpect(status().isForbidden());
+
+        // Validaciones: fecha pasada y correo inválido.
+        conToken(post(API + "/reservas").contentType(MediaType.APPLICATION_JSON)
+                .content(reserva.replace(futuro, "2020-01-01T10:00:00").replace("postulante@correo.cl", "no-es-correo")), evaluador)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.inicio").exists());
+
+        // Crear: queda guardada, el candidato pasa a Agendado y la evaluación toma la misma fecha.
+        JsonNode creada = leer(conToken(post(API + "/reservas").contentType(MediaType.APPLICATION_JSON).content(reserva), evaluador)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.estado").value("AGENDADA"))
+                .andExpect(jsonPath("$.creadaPor").value("evaluador"))
+                .andExpect(jsonPath("$.participantes", hasSize(2))));
+        long reservaId = creada.get("id").asLong();
+        conToken(get(API + "/candidatos/" + candidatoId), analista).andExpect(jsonPath("$.estado").value("AGENDADO"));
+        conToken(post(API + "/reservas").contentType(MediaType.APPLICATION_JSON).content(reserva), evaluador)
+                .andExpect(status().isConflict());
+
+        // Consultar.
+        conToken(get(API + "/reservas").param("candidatoId", String.valueOf(candidatoId)), analista)
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].urlMeet").value("https://meet.google.com/abc-defg-hij"));
+
+        // Reprogramar: misma reserva, nueva fecha y estado REPROGRAMADA.
+        String nuevaFecha = java.time.LocalDate.now().plusDays(8) + "T15:30:00";
+        conToken(put(API + "/reservas/" + reservaId).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"inicio\":\"" + nuevaFecha + "\"}"), evaluador)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("REPROGRAMADA"))
+                .andExpect(jsonPath("$.inicio").value(startsWith(nuevaFecha.substring(0, 16))))
+                .andExpect(jsonPath("$.eventoId").value("evento-google-123"));
+        conToken(put(API + "/reservas/99999").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"inicio\":\"" + nuevaFecha + "\"}"), evaluador)
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -122,6 +218,29 @@ class ApiIntegracionTest {
                 .andExpect(jsonPath("$.publicada").value(false));
         conToken(delete(API + "/ofertas/" + id), analista).andExpect(status().isNoContent());
         conToken(get(API + "/ofertas/" + id), analista).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void ofertaCerradaRegistraMotivoYRechazaNuevasPostulaciones() throws Exception {
+        String analista = token("analista");
+        long id = crearOferta(analista, "Operario de Centro Cerrado", "Operaciones");
+
+        conToken(patch(API + "/ofertas/" + id + "/publicar"), analista)
+                .andExpect(jsonPath("$.estado").value("PUBLICADA"));
+        conToken(patch(API + "/ofertas/" + id + "/despublicar"), analista)
+                .andExpect(jsonPath("$.estado").value("DESPUBLICADA"));
+        conToken(patch(API + "/ofertas/" + id + "/cerrar").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"motivo\":\"FALTA_CUPOS\"}"), analista)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CERRADA"))
+                .andExpect(jsonPath("$.fechaCierre").value(LocalDate.now().toString()))
+                .andExpect(jsonPath("$.motivoCierre").value("FALTA_CUPOS"));
+
+        mvc.perform(post(API + "/postulaciones").contentType(MediaType.APPLICATION_JSON)
+                        .content(postulacion("Ana Cerrada", "15.678.432-K", id)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensaje").value(containsString("cerrada")));
+        mvc.perform(get(API + "/portal/ofertas/" + id)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -243,6 +362,58 @@ class ApiIntegracionTest {
     }
 
     @Test
+    void anotacionesRequierenAutorizacionYSoloElAnalistaOEvaluadorAsignadoDescarga() throws Exception {
+        String analista = token("analista");
+        String evaluador = token("evaluador");
+        String evaluadora = token("evaluadora");
+        String datos = """
+                {"nombre":"María Anotaciones","rut":"19.876.543-0","correo":"maria@correo.cl","telefono":"+56 9 3333 4444",
+                 "cargo":"Técnica Acuícola","familia":"Operaciones","ubicacion":"Puerto Montt","centroCosto":"Cultivo"}
+                """;
+        JsonNode creado = leer(conToken(post(API + "/candidatos").contentType(MediaType.APPLICATION_JSON)
+                .content(datos), analista).andExpect(status().isCreated()));
+        long candidatoId = creado.get("id").asLong();
+        conToken(patch(API + "/candidatos/" + candidatoId + "/aprobar"), analista)
+                .andExpect(status().isOk());
+        conToken(patch(API + "/candidatos/" + candidatoId + "/derivar").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"responsable\":\"Luis Herrera\"}"), analista)
+                .andExpect(status().isOk());
+
+        MockMultipartFile transcripcion = new MockMultipartFile(
+                "archivo", "entrevista.txt", "text/plain", "transcripción autorizada".getBytes());
+        mvc.perform(multipart(API + "/candidatos/" + candidatoId + "/archivos/anotaciones")
+                        .file(transcripcion).param("autorizado", "true"))
+                .andExpect(status().isUnauthorized());
+        conToken(multipart(API + "/candidatos/" + candidatoId + "/archivos/anotaciones")
+                        .file(transcripcion).param("autorizado", "true"), analista)
+                .andExpect(status().isForbidden());
+        conToken(multipart(API + "/candidatos/" + candidatoId + "/archivos/anotaciones")
+                        .file(transcripcion).param("autorizado", "false"), evaluador)
+                .andExpect(status().isBadRequest());
+        conToken(multipart(API + "/candidatos/" + candidatoId + "/archivos/anotaciones")
+                        .file(new MockMultipartFile("archivo", "entrevista.doc", "application/msword",
+                                "transcripción".getBytes()))
+                        .param("autorizado", "true"), evaluador)
+                .andExpect(status().isBadRequest());
+
+        JsonNode anotaciones = leer(conToken(
+                multipart(API + "/candidatos/" + candidatoId + "/archivos/anotaciones")
+                        .file(transcripcion).param("autorizado", "true"), evaluador)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.categoria").value("ANOTACIONES"))
+                .andExpect(jsonPath("$.autorizacionRegistrada").value(true)));
+        long archivoId = anotaciones.get("id").asLong();
+
+        conToken(get(API + "/archivos/" + archivoId + "/descargar"), evaluador)
+                .andExpect(status().isOk())
+                .andExpect(content().bytes("transcripción autorizada".getBytes()));
+        conToken(get(API + "/archivos/" + archivoId + "/descargar"), evaluadora)
+                .andExpect(status().isForbidden());
+        conToken(get(API + "/archivos/" + archivoId + "/descargar"), analista)
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void elAnalistaCreaEditaYRechazaCandidatos() throws Exception {
         String analista = token("analista");
         String datos = """
@@ -262,10 +433,46 @@ class ApiIntegracionTest {
         conToken(get(API + "/candidatos").param("estado", "REVISION").param("familia", "Operaciones"), analista)
                 .andExpect(jsonPath("$[*].id", hasItem((int) id)));
         conToken(patch(API + "/candidatos/" + id + "/rechazar"), analista).andExpect(jsonPath("$.estado").value("RECHAZADO"));
+        // El rechazo genera un correo al postulante y queda en el historial de notificaciones.
+        conToken(get(API + "/notificaciones"), analista)
+                .andExpect(jsonPath("$[?(@.destinatario == 'pedro@correo.cl')].evento", hasItem("POSTULACION_RECHAZADA")));
         conToken(get(API + "/candidatos/999999"), analista).andExpect(status().isNotFound());
         conToken(post(API + "/candidatos").contentType(MediaType.APPLICATION_JSON)
                 .content(datos.replace("18.923.456-2", "11.111.111-2")), analista)
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void bitacoraRegistraCambioDeEstadoDerivacionYObservaciones() throws Exception {
+        String analista = token("analista");
+        String datos = """
+        {"nombre":"Ana Bitacora","rut":"17.345.678-6","correo":"ana@correo.cl","telefono":"+56 9 3333 4444",
+         "cargo":"Técnica Acuícola","familia":"Operaciones","ubicacion":"Puerto Montt","centroCosto":"Cultivo"}
+        """;
+        JsonNode creado = leer(conToken(post(API + "/candidatos").contentType(MediaType.APPLICATION_JSON)
+        .content(datos), analista).andExpect(status().isCreated()));
+        long id = creado.get("id").asLong();
+
+        conToken(patch(API + "/candidatos/" + id + "/aprobar"), analista)
+        .andExpect(status().isOk());
+        conToken(patch(API + "/candidatos/" + id + "/derivar").contentType(MediaType.APPLICATION_JSON)
+        .content("{\"responsable\":\"Luis Herrera\"}"), analista)
+        .andExpect(status().isOk());
+        conToken(put(API + "/candidatos/" + id).contentType(MediaType.APPLICATION_JSON)
+        .content("""
+                {"nombre":"Ana Bitacora","rut":"17.345.678-6","correo":"ana@correo.cl","telefono":"+56 9 3333 4444",
+                 "cargo":"Técnica Acuícola","familia":"Operaciones","ubicacion":"Puerto Montt","centroCosto":"Cultivo",
+                 "responsable":"Luis Herrera","observaciones":"Experiencia confirmada"}
+                """), analista).andExpect(status().isOk());
+
+        conToken(get(API + "/candidatos/" + id + "/bitacora"), analista)
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(3)))
+        .andExpect(jsonPath("$[0].accion").value("OBSERVACION"))
+        .andExpect(jsonPath("$[0].comentario").value("Experiencia confirmada"))
+        .andExpect(jsonPath("$[0].usuarioResponsable").value("analista"))
+        .andExpect(jsonPath("$[1].accion").value("DERIVACION"))
+        .andExpect(jsonPath("$[2].accion").value("CAMBIO_ESTADO"));
     }
 
     @Test

@@ -12,7 +12,8 @@ Portal de empleos → Postulación con CV → Analista de Reclutamiento → Filt
 
 | Documento | Contenido |
 | :--- | :--- |
-| [Manual de usuario](docs/MANUAL_USUARIO.md) | Uso de cada pantalla con capturas: portal, postulación, acceso interno, ofertas, evaluación y dashboard |
+| [Especificación de requisitos (ERS)](docs/ERS.md) | Problema, roles, requisitos funcionales y no funcionales, reglas de negocio y trazabilidad con la pauta |
+| [Manual de usuario](docs/MANUAL_USUARIO.md) | Uso de cada pantalla con capturas: portal, postulación, acceso interno, ofertas, evaluación, agenda, dashboard y jefatura |
 | [Documento técnico de integración](docs/DOCUMENTO_TECNICO.md) | Arquitectura, modelo de datos, endpoints y Swagger, JWT, variables de entorno, CV, Google Calendar, IA y seguridad |
 | [Informe de pruebas](docs/INFORME_PRUEBAS.md) | Pruebas unitarias y funcionales, cobertura del frontend y del backend, y cómo reproducirlas |
 | [Guía de despliegue](docs/GUIA_DESPLIEGUE.md) | Publicar el frontend, el backend y la base de datos |
@@ -64,7 +65,7 @@ Hoy el proceso de selección se apoya en planillas Excel, Planner y archivos rep
 | 7. Postulación y CV | Formulario validado; el CV se guarda en una carpeta privada `nombre-del-postulante-ID`, ligada a la postulación y a la oferta |
 | 8. Evaluación y seguimiento | Solicitud con cargo y responsable, fechas, observaciones, estados (Pendiente, En proceso, Finalizada) y dashboard |
 | 9. Inteligencia artificial | La IA en **Groq** (como el ejemplo del profesor) sugiere al analista una puntuación orientativa, requisitos que cumple o no, brechas y preguntas de entrevista, con criterios visibles, CV anonimizado y revisión humana obligatoria |
-| 10. Pruebas y cobertura ≥ 85 % | Frontend **93,1 %** (99 pruebas) · Backend **95,2 %** (62 pruebas) |
+| 10. Pruebas y cobertura ≥ 85 % | Frontend **92,5 %** (140 pruebas) · Backend **96,3 %** (110 pruebas) |
 | 11. Despliegue | Frontend en Vercel, backend en Render con Docker y MySQL en Aiven ([guía de despliegue](docs/GUIA_DESPLIEGUE.md)) |
 | Extra | Agenda de entrevistas en **Google Calendar con Meet**, basada en el ejemplo del profesor |
 
@@ -83,6 +84,7 @@ Hoy el proceso de selección se apoya en planillas Excel, Planner y archivos rep
 | `analista` | `aqua123` | Rosa Martínez | Analista de Reclutamiento |
 | `evaluador` | `aqua123` | Luis Herrera | Profesional Evaluador |
 | `evaluadora` | `aqua123` | Andrea Vidal | Profesional Evaluador |
+| `jefatura` | `aqua123` | Carolina Fuentes | Jefatura (solo consulta) |
 
 > Los usuarios y tres ofertas de ejemplo se crean al iniciar el backend (`CREAR_USUARIOS_PRUEBA=true`). Las claves se guardan cifradas con BCrypt.
 
@@ -305,14 +307,16 @@ Implementado:
 - Ofertas laborales con administración y portal público.
 - Postulación con CV guardado en una carpeta privada por postulante.
 - Filtros, estados, derivación con responsable, agendamiento y finalización del proceso.
-- Agenda de entrevistas en Google Calendar con enlace de Meet.
+- Agenda de entrevistas en Google Calendar con enlace de Meet, con reserva guardada y reprogramable.
+- Correos con Resend en cada etapa: postulación recibida, aviso al analista, asignación, entrevista, avance, rechazo respetuoso y cierre, con registro de cada envío.
+- Tablero Kanban, bitácora por candidato y panel de jefatura de solo consulta.
+- Notas de la entrevista escritas en vivo, guardadas en la carpeta privada del candidato.
 - Apoyo de IA con **Groq** para el analista, con CV anonimizado y revisión humana obligatoria.
 - Pruebas unitarias y funcionales con cobertura sobre el 85 % en el frontend y en el backend.
 
 Pendiente:
 
-- Notificaciones por correo y historial de cambios por solicitud.
-- Almacenamiento de archivos en un servicio gestionado (S3 o similar) para producción.
+- Almacenamiento de objetos privado (S3 o Azure Blob) para grandes volúmenes. Hoy el despliegue ya guarda los archivos en MySQL (`ARCHIVOS_ALMACENAMIENTO=base-datos`), que es persistente.
 
 ---
 
@@ -335,8 +339,8 @@ Pendiente:
 
 | Proyecto | Pruebas | Cobertura de líneas | Comando |
 | :--- | :---: | :---: | :--- |
-| Frontend (Vitest + Testing Library) | 99 | **93,1 %** | `npm run coverage` |
-| Backend (JUnit + MockMvc + JaCoCo) | 62 | **95,2 %** | `cd backend && mvn verify` |
+| Frontend (Vitest + Testing Library) | 140 | **92,5 %** | `npm run coverage` |
+| Backend (JUnit + MockMvc + JaCoCo) | 110 | **96,3 %** | `cd backend && mvn verify` |
 
 Cada proyecto falla si su cobertura baja del 85 %. Las pruebas del backend usan **H2 en memoria**, así que no necesitan MySQL. El detalle de cada prueba, los escenarios de la pauta y las evidencias están en el [Informe de pruebas](docs/INFORME_PRUEBAS.md).
 
@@ -363,9 +367,10 @@ FullStack-II-002D-CasoAquaFiles/
 │   ├── src/main/java/.../controller/  # Endpoints /api/v1/...
 │   ├── src/main/java/.../service/     # Reglas de negocio
 │   ├── src/main/java/.../security/    # Filtro y servicio JWT
-│   ├── src/main/resources/db/migration/ # Migraciones Flyway V1 a V6
+│   ├── src/main/resources/db/migration/ # Migraciones Flyway V1 a V13
 │   └── src/test/                      # Pruebas JUnit, MockMvc y perfil H2
 ├── docs/
+│   ├── ERS.md                         # Especificación de requisitos
 │   ├── MANUAL_USUARIO.md              # Manual con capturas
 │   ├── DOCUMENTO_TECNICO.md           # Arquitectura, API, JWT, CV, seguridad
 │   ├── INFORME_PRUEBAS.md             # Pruebas y cobertura

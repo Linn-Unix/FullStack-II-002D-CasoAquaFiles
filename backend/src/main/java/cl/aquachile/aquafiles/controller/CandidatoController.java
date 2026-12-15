@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import cl.aquachile.aquafiles.dto.CandidatoRequest;
 import cl.aquachile.aquafiles.dto.CandidatoResponse;
+import cl.aquachile.aquafiles.dto.BitacoraResponse;
 import cl.aquachile.aquafiles.dto.DerivacionRequest;
 import cl.aquachile.aquafiles.dto.PostulacionResponse;
 import cl.aquachile.aquafiles.entity.EstadoCandidato;
@@ -51,6 +52,11 @@ public class CandidatoController {
         return candidatoService.obtener(id);
     }
 
+    @GetMapping("/{id}/bitacora")
+    public List<BitacoraResponse> bitacora(@PathVariable Long id) {
+        return candidatoService.listarBitacora(id);
+    }
+
     @PutMapping("/{id}")
     public CandidatoResponse actualizar(@PathVariable Long id,
                                         @Valid @RequestBody CandidatoRequest datos) {
@@ -64,7 +70,7 @@ public class CandidatoController {
 
     @PatchMapping("/{id}/rechazar")
     public CandidatoResponse rechazar(@PathVariable Long id) {
-        return candidatoService.cambiarEstado(id, EstadoCandidato.RECHAZADO);
+        return candidatoService.cambiarEstadoYNotificar(id, EstadoCandidato.RECHAZADO);
     }
 
     @PatchMapping("/{id}/derivar")
@@ -74,12 +80,12 @@ public class CandidatoController {
 
     @PatchMapping("/{id}/agendar")
     public CandidatoResponse agendar(@PathVariable Long id) {
-        return candidatoService.cambiarEstado(id, EstadoCandidato.AGENDADO);
+        return candidatoService.cambiarEstadoYNotificar(id, EstadoCandidato.AGENDADO);
     }
 
     @PatchMapping("/{id}/finalizar")
     public CandidatoResponse finalizar(@PathVariable Long id) {
-        return candidatoService.cambiarEstado(id, EstadoCandidato.FINALIZADO);
+        return candidatoService.cambiarEstadoYNotificar(id, EstadoCandidato.FINALIZADO);
     }
 
     @GetMapping("/consulta")

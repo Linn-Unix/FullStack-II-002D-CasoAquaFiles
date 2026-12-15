@@ -79,6 +79,42 @@ describe('OfertasAdminPage', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/tiene postulaciones/i))
   })
 
+  it('cierra una oferta despublicada con un motivo y muestra la fecha', async () => {
+    const usuario = userEvent.setup()
+    let cerrada = false
+    const fetchFalso = simularApi({
+      'GET /ofertas': () => ({
+        cuerpo: [{
+          ...borrador,
+          publicada: false,
+          estado: cerrada ? 'CERRADA' : 'DESPUBLICADA',
+          fechaCierre: cerrada ? '2026-12-09' : null,
+          motivoCierre: cerrada ? 'FALTA_CUPOS' : null,
+        }],
+      }),
+      'PATCH /ofertas/1/cerrar': (opciones) => {
+        cerrada = true
+        return { cuerpo: { ...borrador, estado: 'CERRADA', fechaCierre: '2026-12-09', motivoCierre: JSON.parse(opciones.body).motivo } }
+      },
+    })
+    render(<OfertasAdminPage />)
+
+    const fila = await screen.findByRole('row', { name: /técnico acuícola/i })
+    await usuario.click(within(fila).getByRole('button', { name: 'Cerrar oferta' }))
+    const confirmar = within(fila).getByRole('button', { name: 'Confirmar' })
+    expect(confirmar).toBeDisabled()
+    await usuario.selectOptions(within(fila).getByLabelText(/motivo de cierre/i), 'FALTA_CUPOS')
+    await usuario.click(confirmar)
+
+    expect(await screen.findByText(/oferta "técnico acuícola" cerrada/i)).toBeInTheDocument()
+    const filaCerrada = screen.getByRole('row', { name: /técnico acuícola/i })
+    expect(within(filaCerrada).getByText('Cerrada')).toBeInTheDocument()
+    expect(within(filaCerrada).getByText(/cierre: 09-12-2026/i)).toBeInTheDocument()
+    expect(within(filaCerrada).getByText(/motivo: falta de cupos/i)).toBeInTheDocument()
+    const envio = fetchFalso.mock.calls.find(([url]) => url.endsWith('/ofertas/1/cerrar'))
+    expect(JSON.parse(envio[1].body)).toEqual({ motivo: 'FALTA_CUPOS' })
+  })
+
   it('muestra un mensaje si no hay ofertas o si la API falla', async () => {
     simularApi({})
     render(<OfertasAdminPage />)

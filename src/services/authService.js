@@ -5,6 +5,7 @@ import { guardarSesion } from './sesion'
 export const ROL_DESDE_API = {
   ANALISTA: ROLES.SUPERVISOR,
   EVALUADOR: ROLES.PSICOLOGO,
+  JEFATURA: ROLES.JEFATURA,
 }
 
 export async function iniciarSesionApi(usuario, clave) {

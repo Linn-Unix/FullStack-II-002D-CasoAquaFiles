@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { armarEvento, crearEventoEntrevista, googleConfigurado } from './googleCalendar'
+import { armarEvento, crearEventoEntrevista, googleConfigurado, reprogramarEventoEntrevista } from './googleCalendar'
 
 // Simula la biblioteca de Google: llama al callback con el token (o con un error).
 function simularGoogle({ token = 'token-google', cancelar = false } = {}) {
@@ -62,5 +62,27 @@ describe('googleCalendar', () => {
     simularGoogle()
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: { message: 'Calendario no encontrado' } }) }))
     await expect(crearEventoEntrevista(datos)).rejects.toThrow('Calendario no encontrado')
+  })
+  it('reprograma el evento con PATCH, cambia la hora y los invitados y avisa a todos', async () => {
+    simularGoogle()
+    const fetchFalso = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ id: 'evento 1', hangoutLink: 'https://meet' }) })
+    vi.stubGlobal('fetch', fetchFalso)
+
+    await reprogramarEventoEntrevista('evento 1', { inicio: manana, participantes: ['a@correo.cl', 'b@correo.cl'], duracion: 45 })
+
+    const [url, opciones] = fetchFalso.mock.calls[0]
+    expect(url).toMatch(/\/events\/evento%201\?sendUpdates=all$/)
+    expect(opciones.method).toBe('PATCH')
+    const cuerpo = JSON.parse(opciones.body)
+    expect(new Date(cuerpo.end.dateTime) - new Date(cuerpo.start.dateTime)).toBe(45 * 60 * 1000)
+    expect(cuerpo.attendees).toEqual([{ email: 'a@correo.cl' }, { email: 'b@correo.cl' }])
+
+    // Sin invitados nuevos, no se tocan los que ya tiene el evento.
+    await reprogramarEventoEntrevista('evento 1', { inicio: manana })
+    expect(JSON.parse(fetchFalso.mock.calls[1][1].body).attendees).toBeUndefined()
+
+    await expect(reprogramarEventoEntrevista('evento 1', { inicio: new Date('2020-01-01') })).rejects.toThrow(/fecha y hora futura/)
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) }))
+    await expect(reprogramarEventoEntrevista('evento 1', { inicio: manana })).rejects.toThrow(/no se pudo reprogramar/i)
   })
 })

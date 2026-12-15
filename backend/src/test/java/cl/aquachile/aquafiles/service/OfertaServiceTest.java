@@ -22,6 +22,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import cl.aquachile.aquafiles.dto.OfertaRequest;
 import cl.aquachile.aquafiles.dto.OfertaResponse;
 import cl.aquachile.aquafiles.entity.Modalidad;
+import cl.aquachile.aquafiles.entity.EstadoOferta;
+import cl.aquachile.aquafiles.entity.MotivoCierreOferta;
 import cl.aquachile.aquafiles.entity.Oferta;
 import cl.aquachile.aquafiles.exception.DatoInvalidoException;
 import cl.aquachile.aquafiles.exception.RecursoNoEncontradoException;
@@ -54,6 +56,7 @@ class OfertaServiceTest {
         assertEquals("Técnico Acuícola", respuesta.cargo());
         assertEquals("Híbrida", respuesta.modalidadEtiqueta());
         assertFalse(respuesta.publicada());
+        assertEquals(EstadoOferta.BORRADOR, respuesta.estado());
     }
 
     @Test
@@ -70,10 +73,11 @@ class OfertaServiceTest {
 
         OfertaResponse publicada = ofertaService.publicar(1L);
         assertTrue(publicada.publicada());
+        assertEquals(EstadoOferta.PUBLICADA, publicada.estado());
         assertEquals(LocalDate.now(), publicada.fechaPublicacion());
 
         oferta.setFechaPublicacion(LocalDate.of(2026, 1, 10));
-        ofertaService.despublicar(1L);
+        assertEquals(EstadoOferta.DESPUBLICADA, ofertaService.despublicar(1L).estado());
         OfertaResponse otraVez = ofertaService.publicar(1L);
         assertEquals(LocalDate.of(2026, 1, 10), otraVez.fechaPublicacion());
     }
@@ -86,6 +90,31 @@ class OfertaServiceTest {
         when(ofertaRepository.findById(2L)).thenReturn(Optional.of(oferta));
 
         assertFalse(ofertaService.despublicar(2L).publicada());
+    }
+
+    @Test
+    void cierraUnaOfertaDespublicadaYRegistraFechaYMotivo() {
+        Oferta oferta = new Oferta();
+        oferta.setModalidad(Modalidad.PRESENCIAL);
+        oferta.setEstado(EstadoOferta.DESPUBLICADA);
+        when(ofertaRepository.findById(8L)).thenReturn(Optional.of(oferta));
+
+        OfertaResponse respuesta = ofertaService.cerrar(8L, MotivoCierreOferta.FALTA_CUPOS);
+
+        assertEquals(EstadoOferta.CERRADA, respuesta.estado());
+        assertEquals(LocalDate.now(), respuesta.fechaCierre());
+        assertEquals(MotivoCierreOferta.FALTA_CUPOS, respuesta.motivoCierre());
+        assertFalse(respuesta.publicada());
+    }
+
+    @Test
+    void noCierraUnaOfertaPublicadaSinDespublicarlaAntes() {
+        Oferta oferta = new Oferta();
+        oferta.setEstado(EstadoOferta.PUBLICADA);
+        when(ofertaRepository.findById(9L)).thenReturn(Optional.of(oferta));
+
+        assertThrows(ReglaNegocioException.class,
+                () -> ofertaService.cerrar(9L, MotivoCierreOferta.DECISION_ADMINISTRATIVA));
     }
 
     @Test
