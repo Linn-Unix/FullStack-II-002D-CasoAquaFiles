@@ -256,6 +256,8 @@ erDiagram
 
 **Correo con Resend.** `NotificacionService` envía avisos al postulante al recibir una postulación, al evaluador cuando se le asigna un caso y al postulante al agendar/reprogramar una entrevista o cerrar el proceso. Los cambios de estado hechos desde la ficha o el tablero Kanban también avisan al postulante: el **rechazo** (`POSTULACION_RECHAZADA`, con un mensaje respetuoso que agradece la postulación y no expone detalles de la evaluación), el **avance a entrevista** (`AVANCE_PROCESO`) y el **cierre** (`PROCESO_CERRADO`). Aprobar y derivar son etapas internas y no generan correo, porque el postulante sigue viendo «En revisión técnica». También avisa al analista cuando llega una postulación. Cada intento registra destinatario, evento, estado, identificador de Resend o detalle de error. Una falla HTTP, de conexión o de configuración se registra como `ERROR` y no interrumpe el flujo principal; las plantillas no adjuntan el CV. El dashboard del analista consulta solo los 100 registros más recientes.
 
+**Destinatario de prueba.** Si `RESEND_DESTINATARIO_PRUEBAS` tiene un correo, *todos* los avisos se envían a esa casilla autorizada del equipo en lugar del destinatario real. El asunto queda como `[Prueba · para <destinatario original>] …` y el cuerpo lo repite, mientras que el registro conserva el destinatario original. Se usa en la demostración porque las cuentas `@aquachile.cl` de prueba son ficticias y pertenecen a un dominio real; además, el plan gratuito de Resend sin dominio verificado solo envía a la casilla de la propia cuenta.
+
 ## 5. Autenticación JWT, sesión y permisos
 
 El inicio y la renovación de sesión requieren una cuenta activa con correo corporativo `@aquachile.cl`. Si la cuenta tiene un correo inválido, el login devuelve el mismo error genérico que unas credenciales incorrectas.
@@ -429,6 +431,7 @@ sequenceDiagram
 | `RESEND_API_URL` | Endpoint de Resend | `https://api.resend.com/emails` |
 | `RESEND_API_KEY` | Clave secreta de Resend (solo backend) | (vacía) |
 | `RESEND_FROM_EMAIL` | Remitente verificado en Resend | (vacío) |
+| `RESEND_DESTINATARIO_PRUEBAS` | Casilla de prueba autorizada: si tiene valor, todos los correos se envían ahí | (vacío) |
 | `JEFATURA_PLAZO_DIAS` | Días en una misma etapa antes de marcar un caso como atrasado | `7` |
 | `PORT` | Puerto HTTP | `8080` |
 

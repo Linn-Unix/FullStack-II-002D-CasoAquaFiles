@@ -29,6 +29,14 @@ services:
         sync: false
       - key: GROQ_MODELO
         value: qwen/qwen3.8-27b
+      # Correos con Resend (resend.com). Sin clave, los envíos quedan registrados como ERROR y el flujo sigue.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      # Casilla de prueba autorizada del equipo: en la demo todos los correos llegan ahí
+      - key: RESEND_DESTINATARIO_PRUEBAS
+        sync: false
       # Render gratis no tiene disco persistente: los CV, informes y anotaciones se guardan en MySQL (Aiven).
       - key: ARCHIVOS_ALMACENAMIENTO
         value: base-datos

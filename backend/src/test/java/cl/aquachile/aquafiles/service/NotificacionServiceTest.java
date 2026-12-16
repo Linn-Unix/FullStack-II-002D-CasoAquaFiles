@@ -71,6 +71,27 @@ class NotificacionServiceTest {
     }
 
     @Test
+    void enModoPruebaEnviaTodoALaCasillaAutorizadaYConservaElDestinatarioOriginal() {
+        NotificacionService modoPrueba = new NotificacionService(
+                clienteResend, notificacionRepository, usuarioService, " equipo.prueba@gmail.com ");
+        when(clienteResend.enviar(anyString(), anyString(), anyString())).thenReturn("resend-9");
+
+        modoPrueba.notificarRechazo(candidato());
+
+        ArgumentCaptor<String> para = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> asunto = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> cuerpo = ArgumentCaptor.forClass(String.class);
+        verify(clienteResend).enviar(para.capture(), asunto.capture(), cuerpo.capture());
+        assertEquals("equipo.prueba@gmail.com", para.getValue());
+        assertTrue(asunto.getValue().startsWith("[Prueba · para " + candidato().getCorreo() + "]"));
+        assertTrue(cuerpo.getValue().contains("Destinatario original: " + candidato().getCorreo()));
+
+        ArgumentCaptor<Notificacion> registro = ArgumentCaptor.forClass(Notificacion.class);
+        verify(notificacionRepository).save(registro.capture());
+        assertEquals(candidato().getCorreo(), registro.getValue().getDestinatario());
+    }
+
+    @Test
     void registraErrorYNoPropagaFallosHttpDeResend() {
         when(usuarioService.usuariosActivosPorRol(Rol.ANALISTA)).thenReturn(List.of());
         when(clienteResend.enviar(anyString(), anyString(), anyString()))
